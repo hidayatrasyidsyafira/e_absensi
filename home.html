@@ -171,6 +171,36 @@
     </div>
   </div>
 
+  <!-- MODAL KOREKSI STATUS FINAL (WALI KELAS) -->
+  <div id="koreksiModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-6">
+      <h2 class="text-lg font-bold mb-1">Koreksi Status Final</h2>
+      <p class="text-sm text-gray-500 mb-4">Siswa: <span id="koreksiNama" class="font-semibold text-gray-800"></span></p>
+  
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Status Baru</label>
+          <select id="koreksiStatus" class="w-full px-3 py-2 border rounded-lg">
+            <option value="hadir">Hadir</option>
+            <option value="terlambat">Terlambat</option>
+            <option value="izin">Izin</option>
+            <option value="sakit">Sakit</option>
+            <option value="alfa">Alfa</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Alasan Koreksi</label>
+          <textarea id="koreksiAlasan" rows="3" class="w-full px-3 py-2 border rounded-lg" placeholder="Contoh: Scanner gerbang rusak, siswa sudah konfirmasi hadir."></textarea>
+        </div>
+      </div>
+  
+      <div class="flex gap-2 justify-end pt-4">
+        <button type="button" onclick="closeKoreksiModal()" class="px-4 py-2 text-gray-600 font-medium hover:bg-gray-100 rounded-lg">Batal</button>
+        <button type="button" onclick="submitKoreksi()" class="px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700">Simpan</button>
+      </div>
+    </div>
+  </div>
+
   <script src="config.js"></script>
   <script src="api.js"></script>
   <script src="auth.js"></script>
@@ -403,24 +433,100 @@
         return;
       }
 
+      // list.innerHTML = d.detail.map(s => {
+      //   let badgeColor = 'bg-gray-100 text-gray-600';
+      //   if (s.status === 'hadir') badgeColor = 'bg-green-100 text-green-700';
+      //   if (s.status === 'sakit' || s.status === 'izin') badgeColor = 'bg-yellow-100 text-yellow-700';
+      //   if (s.status === 'alpha') badgeColor = 'bg-red-100 text-red-700';
+
+      //   return `
+      //     <div class="flex justify-between items-center bg-gray-50 p-2 rounded border border-gray-100">
+      //       <div>
+      //         <div class="text-sm font-semibold text-gray-800">${s.nama}</div>
+      //         <div class="text-[10px] text-gray-500">NISN: ${s.nisn}</div>
+      //       </div>
+      //       <span class="px-2 py-1 text-[10px] font-bold uppercase rounded ${badgeColor}">${s.status}</span>
+      //     </div>
+      //   `;
+      // }).join('');
+
+      // simpan kelas aktif untuk reload setelah koreksi
+      let currentWaliKelas = kelas;
+      
       list.innerHTML = d.detail.map(s => {
         let badgeColor = 'bg-gray-100 text-gray-600';
         if (s.status === 'hadir') badgeColor = 'bg-green-100 text-green-700';
+        if (s.status === 'terlambat') badgeColor = 'bg-yellow-100 text-yellow-700';
         if (s.status === 'sakit' || s.status === 'izin') badgeColor = 'bg-yellow-100 text-yellow-700';
-        if (s.status === 'alpha') badgeColor = 'bg-red-100 text-red-700';
-
+        if (s.status === 'alpha' || s.status === 'alfa') badgeColor = 'bg-red-100 text-red-700';
+        if (s.status === 'belum_absen') badgeColor = 'bg-gray-100 text-gray-500';
+      
         return `
-          <div class="flex justify-between items-center bg-gray-50 p-2 rounded border border-gray-100">
+          <div class="flex justify-between items-center bg-gray-50 p-2 rounded border border-gray-100 gap-2">
             <div>
               <div class="text-sm font-semibold text-gray-800">${s.nama}</div>
               <div class="text-[10px] text-gray-500">NISN: ${s.nisn}</div>
             </div>
-            <span class="px-2 py-1 text-[10px] font-bold uppercase rounded ${badgeColor}">${s.status}</span>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-1 text-[10px] font-bold uppercase rounded ${badgeColor}">${s.status}</span>
+              <button
+                onclick="openKoreksiModal('${s.user_id}', '${s.nama}', '${s.status}')"
+                class="text-[10px] bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded font-semibold">
+                Koreksi
+              </button>
+            </div>
           </div>
         `;
       }).join('');
     }
 
+    let koreksiUserId = null;
+
+    function openKoreksiModal(userId, nama, statusSekarang) {
+      koreksiUserId = userId;
+      document.getElementById('koreksiNama').textContent = nama;
+    
+      const sel = document.getElementById('koreksiStatus');
+      // samakan 'alpha' / 'alfa' ke opsi 'alfa'
+      let st = String(statusSekarang || 'hadir').toLowerCase();
+      if (st === 'alpha') st = 'alfa';
+      if (st === 'belum_absen') st = 'hadir';
+      sel.value = st;
+    
+      document.getElementById('koreksiAlasan').value = '';
+      document.getElementById('koreksiModal').classList.remove('hidden');
+    }
+    
+    function closeKoreksiModal() {
+      document.getElementById('koreksiModal').classList.add('hidden');
+      koreksiUserId = null;
+    }
+    
+    async function submitKoreksi() {
+      const status_baru = document.getElementById('koreksiStatus').value;
+      const alasan = document.getElementById('koreksiAlasan').value.trim();
+    
+      if (!alasan) {
+        alert('Alasan koreksi wajib diisi.');
+        return;
+      }
+    
+      const res = await API.post('koreksiStatusFinal', {
+        token: Auth.getToken(),
+        user_id: koreksiUserId,
+        status_baru: status_baru,
+        alasan: alasan
+      });
+    
+      if (res.success) {
+        closeKoreksiModal();
+        // reload rekap wali kelas yang sedang aktif
+        if (currentWaliKelas) loadWaliKelas(currentWaliKelas);
+      } else {
+        alert('Gagal: ' + res.message);
+      }
+    }
+    
     // Logic Tab Siswa
     function switchTab(tab) {
       const btnG = document.getElementById('tabBtnGerbang');
