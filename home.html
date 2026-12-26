@@ -286,6 +286,7 @@
     let koreksiUserId = null;
     let currentWaliKelas = '';
     let rekapKelasDiajarList = [];
+    let totalPendingKelasDiajar = 0;
 
     function escapeJsStr(v) {
       return String(v ?? '')
@@ -718,6 +719,7 @@
       }
 
       rekapKelasDiajarList = res.data.jadwal || [];
+      totalPendingKelasDiajar = res.data.totalPending || 0;
 
       if (rekapKelasDiajarList.length === 0) {
         document.getElementById('kdEmpty').classList.remove('hidden');
@@ -782,6 +784,7 @@
       document.getElementById('kdTotal').textContent = item.total;
       document.getElementById('kdHadir').textContent = item.hadir;
       document.getElementById('kdIzin').textContent = item.izinSakit;
+      document.getElementById('kdAlpha').textContent = item.alpha + item.belum_absen + (item.pendingCount || 0);
       document.getElementById('kdAlpha').textContent = item.alpha + item.belum_absen;
 
       const list = document.getElementById('listKelasDiajar');
@@ -800,6 +803,7 @@
         else if (status === 'izin') { badgeColor = 'bg-yellow-100 text-yellow-700'; label = 'Izin'; }
         else if (status === 'sakit') { badgeColor = 'bg-yellow-100 text-yellow-700'; label = 'Sakit'; }
         else if (status === 'alfa' || status === 'alpha') { badgeColor = 'bg-red-100 text-red-700'; label = 'Alfa'; }
+        else if (status === 'pending') { badgeColor = 'bg-orange-100 text-orange-700'; label = 'Pending'; } // ✅
         else if (status === 'belum_absen') { badgeColor = 'bg-gray-100 text-gray-500'; label = 'Belum Absen'; }
 
         return `
@@ -1041,6 +1045,76 @@
         listI.classList.remove('hidden');
       }
     }
+
+        // ==========================================
+        // PENDING GUARD: SweetAlert saat Guru Keluar
+        // ==========================================
+        (function pasangGuardLogout() {
+          // Hanya aktif untuk guru
+          document.addEventListener('click', async function (e) {
+            const target = e.target.closest('button, a, [role="button"]');
+            if (!target) return;
+    
+            const teks = (target.textContent || '').trim().toLowerCase();
+            const isLogout =
+              teks === 'keluar' ||
+              teks.includes('logout') ||
+              target.id === 'btnLogout' ||
+              target.dataset.logout === 'true' ||
+              target.getAttribute('href') === 'logout.html';
+    
+            if (!isLogout) return;
+    
+            const user = (window.Auth && Auth.getUser) ? Auth.getUser() : null;
+            if (!user || user.role !== 'guru') return;
+    
+            // Bypass jika sudah dikonfirmasi
+            if (window._bypassLogoutGuard) {
+              window._bypassLogoutGuard = false;
+              return;
+            }
+    
+            if (totalPendingKelasDiajar <= 0) return;
+    
+            e.preventDefault();
+            e.stopImmediatePropagation();
+    
+            const konfirm = await Swal.fire({
+              icon: 'warning',
+              title: 'Masih Ada Siswa Pending',
+              html: `
+                <div style="text-align:left; font-size:0.9rem; line-height:1.6;">
+                  <p>Masih ada <b style="color:#ea580c;">${totalPendingKelasDiajar} siswa</b> yang belum diubah statusnya pada sesi mapel yang sudah selesai.</p>
+                  <p style="margin-top:8px; color:#6b7280; font-size:0.8rem;">
+                    Yakin ingin keluar dari aplikasi?
+                  </p>
+                </div>
+              `,
+              showCancelButton: true,
+              confirmButtonText: 'Tetap Keluar',
+              cancelButtonText: 'Batal',
+              confirmButtonColor: '#dc2626',
+              cancelButtonColor: '#6b7280',
+              reverseButtons: true
+            });
+    
+            if (konfirm.isConfirmed) {
+              window._bypassLogoutGuard = true;
+              target.click();
+            }
+          }, true); // capture phase
+        })();
+
+        // Refresh data pending saat tab kembali aktif
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            const user = (window.Auth && Auth.getUser) ? Auth.getUser() : null;
+            if (user && user.role === 'guru') {
+              loadKelasDiajar();
+            }
+          }
+        });
+        
   </script>
 </body>
 </html>
