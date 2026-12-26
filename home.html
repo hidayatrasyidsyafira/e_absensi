@@ -785,7 +785,6 @@
       document.getElementById('kdHadir').textContent = item.hadir;
       document.getElementById('kdIzin').textContent = item.izinSakit;
       document.getElementById('kdAlpha').textContent = item.alpha + item.belum_absen + (item.pendingCount || 0);
-      document.getElementById('kdAlpha').textContent = item.alpha + item.belum_absen;
 
       const list = document.getElementById('listKelasDiajar');
       if (!item.detail || item.detail.length === 0) {
@@ -1053,24 +1052,62 @@
       if (window._logoutGuardInstalled) return;
       window._logoutGuardInstalled = true;
 
+      // Hitung pending dari data jadwal (fallback jika totalPending tidak ada)
+      function hitungPendingDariJadwal(list) {
+        return (list || []).reduce((sum, it) => sum + (Number(it.pendingCount) || 0), 0);
+      }
+
       // Ambil ulang data pending terbaru dari server
       async function cekPendingFresh() {
         try {
           const res = await API.post('getRekapKelasDiajar', { token: Auth.getToken() });
           if (res && res.success && res.data) {
             rekapKelasDiajarList = res.data.jadwal || [];
-            totalPendingKelasDiajar = res.data.totalPending || 0;
+            totalPendingKelasDiajar = (res.data.totalPending !== undefined)
+              ? Number(res.data.totalPending)
+              : hitungPendingDariJadwal(rekapKelasDiajarList);
           }
         } catch (err) {
           console.warn('Gagal cek pending saat logout:', err);
+          totalPendingKelasDiajar = hitungPendingDariJadwal(rekapKelasDiajarList);
         }
         return totalPendingKelasDiajar;
+      }
+
+      async function konfirmasiLogoutJikaPending() {
+        const user = (window.Auth && Auth.getUser) ? Auth.getUser() : null;
+        if (!user || user.role !== 'guru') return true;
+
+        await cekPendingFresh();
+        if (totalPendingKelasDiajar <= 0) return true;
+
+        const konfirm = await Swal.fire({
+          icon: 'warning',
+          title: 'Masih Ada Siswa Pending',
+          html: `
+            <div style="text-align:left; font-size:0.9rem; line-height:1.6;">
+              <p>Masih ada <b style="color:#ea580c;">${totalPendingKelasDiajar} siswa</b> yang belum diubah statusnya pada sesi mapel yang sudah selesai.</p>
+              <p style="margin-top:8px; color:#6b7280; font-size:0.8rem;">
+                Tutup sesi terlebih dahulu atau pastikan status siswa sudah sesuai sebelum keluar.<br>
+                Yakin ingin keluar dari aplikasi?
+              </p>
+            </div>
+          `,
+          showCancelButton: true,
+          confirmButtonText: 'Tetap Keluar',
+          cancelButtonText: 'Batal',
+          confirmButtonColor: '#dc2626',
+          cancelButtonColor: '#6b7280',
+          reverseButtons: true
+        });
+
+        return !!konfirm.isConfirmed;
       }
 
       // Cari elemen tombol keluar (termasuk induknya, misal div onclick)
       function findLogoutTarget(el) {
         let node = el;
-        for (let i = 0; i < 5 && node; i++) {
+        for (let i = 0; i < 6 && node; i++) {
           const teks = (node.textContent || '').trim().toLowerCase();
           const onclickAttr = String((node.getAttribute && node.getAttribute('onclick')) || '').toLowerCase();
           const hrefAttr = String((node.getAttribute && node.getAttribute('href')) || '').toLowerCase();
@@ -1093,6 +1130,7 @@
         return null;
       }
 
+      // Intercept klik tombol Keluar
       document.addEventListener('click', async function (e) {
         const user = (window.Auth && Auth.getUser) ? Auth.getUser() : null;
         if (!user || user.role !== 'guru') return;
@@ -1100,7 +1138,6 @@
         const logoutEl = findLogoutTarget(e.target);
         if (!logoutEl) return;
 
-        // Kalau ini klik lanjutan setelah konfirmasi, biarkan logout jalan
         if (window._bypassLogoutGuard) {
           window._bypassLogoutGuard = false;
           return;
@@ -1110,59 +1147,31 @@
         e.preventDefault();
         e.stopImmediatePropagation();
 
-        // Cek ulang ke server (karena waktu bisa saja sudah lewat)
-        await cekPendingFresh();
-
-        if (totalPendingKelasDiajar <= 0) {
-          // Tidak ada pending → lanjut logout normal
-          window._bypassLogoutGuard = true;
-          logoutEl.click();
-          return;
-        }
-
-        const konfirm = await Swal.fire({
-          icon: 'warning',
-          title: 'Masih Ada Siswa Pending',
-          html: `
-            <div style="text-align:left; font-size:0.9rem; line-height:1.6;">
-              <p>Masih ada <b style="color:#ea580c;">${totalPendingKelasDiajar} siswa</b> yang belum diubah statusnya pada sesi mapel yang sudah selesai.</p>
-              <p style="margin-top:8px; color:#6b7280; font-size:0.8rem;">
-                Yakin ingin keluar dari aplikasi?
-              </p>
-            </div>
-          `,
-          showCancelButton: true,
-          confirmButtonText: 'Tetap Keluar',
-          cancelButtonText: 'Batal',
-          confirmButtonColor: '#dc2626',
-          cancelButtonColor: '#6b7280',
-          reverseButtons: true
-        });
-
-        if (konfirm.isConfirmed) {
+        const bolehLanjut = await konfirmasiLogoutJikaPending();
+        if (bolehLanjut) {
           window._bypassLogoutGuard = true;
           logoutEl.click();
         }
       }, true);
-    })();
 
-    // Auto-refresh data kelas diajar tiap 60 detik saat Guru membuka halaman
-    setInterval(() => {
-      const user = (window.Auth && Auth.getUser) ? Auth.getUser() : null;
-      if (user && user.role === 'guru' && document.visibilityState === 'visible') {
-        loadKelasDiajar();
-      }
-    }, 60000);
-
-        // Refresh data pending saat tab kembali aktif
-        document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible') {
-            const user = (window.Auth && Auth.getUser) ? Auth.getUser() : null;
-            if (user && user.role === 'guru') {
-              loadKelasDiajar();
-            }
+      // Safety net: bungkus Auth.logout jika tombol keluar memanggil fungsi ini langsung
+      if (window.Auth && typeof Auth.logout === 'function' && !Auth._guardWrapped) {
+        const origLogout = Auth.logout.bind(Auth);
+        Auth.logout = async function () {
+          if (window._bypassLogoutGuard) {
+            window._bypassLogoutGuard = false;
+            return origLogout();
           }
-        });
+          const user = (window.Auth && Auth.getUser) ? Auth.getUser() : null;
+          if (user && user.role === 'guru') {
+            const bolehLanjut = await konfirmasiLogoutJikaPending();
+            if (!bolehLanjut) return;
+          }
+          return origLogout();
+        };
+        Auth._guardWrapped = true;
+      }
+    })();
         
   </script>
 </body>
