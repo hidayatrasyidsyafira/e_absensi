@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Beranda — Absensi QR</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -272,77 +273,208 @@
       }
     }
 
-    async function finalisasiHarianAdmin() {
-      const btn = document.getElementById('btnFinalisasiHarian');
-      if (!btn) return;
+    // ============================================
+    // FINALISASI HARIAN (ADMIN) — SweetAlert2
+    // ============================================
 
-      if (!confirm('Finalisasi harian sekarang?\n\nSiswa tanpa scan gerbang akan ditandai ALFA otomatis. Tindakan ini bisa diulang dengan menghapus finalisasi dulu.')) return;
-
-      btn.disabled = true;
-      btn.textContent = 'Memproses…';
-
-      try {
-        const res = await API.post('finalisasiHarian', { token: Auth.getToken() });
-        if (!res.success) {
-          alert('Gagal finalisasi: ' + (res.message || 'Terjadi kesalahan'));
-          return;
-        }
-
-        const d = res.data;
-        const s = d.summary || {};
-        alert(
-          `Finalisasi ${d.tanggal} selesai.\n\n` +
-          `Total siswa : ${d.total}\n` +
-          `Hadir       : ${s.hadir ?? 0}\n` +
-          `Terlambat   : ${s.terlambat ?? 0}\n` +
-          `Izin        : ${s.izin ?? 0}\n` +
-          `Sakit       : ${s.sakit ?? 0}\n` +
-          `Alfa        : ${s.alfa ?? 0}\n\n` +
-          `Auto-alpha gerbang : ${d.alphaGerbangAuto ?? 0}\n` +
-          `Auto-alpha mapel   : ${d.alphaMapelAuto ?? 0}`
-        );
-
-        await loadStatusFinalisasi();
-        if (typeof reloadRekapAdmin === 'function') reloadRekapAdmin();
-      } catch (e) {
-        alert('Error: ' + e.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Finalisasi Harian';
+  async function finalisasiHarianAdmin() {
+    const btn = document.getElementById('btnFinalisasiHarian');
+    if (!btn) return;
+  
+    // 1. Konfirmasi
+    const konfirm = await Swal.fire({
+      title: 'Finalisasi Harian?',
+      html: `
+        <div style="text-align:left; font-size:0.9rem; line-height:1.6;">
+          <p>Siswa tanpa scan gerbang akan ditandai <b style="color:#dc2626;">ALFA otomatis</b>.</p>
+          <p style="margin-top:8px; color:#6b7280; font-size:0.8rem;">
+            Tindakan ini bisa diulang dengan menghapus finalisasi dulu.
+          </p>
+        </div>
+      `,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Ya, Finalisasi',
+      cancelButtonText: 'Batal',
+      confirmButtonColor: '#2563eb',
+      cancelButtonColor: '#6b7280',
+      reverseButtons: true
+    });
+    if (!konfirm.isConfirmed) return;
+  
+    // 2. Loading state (tombol + SweetAlert loading)
+    btn.disabled = true;
+    btn.textContent = 'Memproses…';
+    Swal.fire({
+      title: 'Memproses finalisasi…',
+      text: 'Mohon tunggu sebentar',
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      didOpen: () => Swal.showLoading()
+    });
+  
+    try {
+      const res = await API.post('finalisasiHarian', { token: Auth.getToken() });
+  
+      if (!res.success) {
+        await Swal.fire({
+          icon: 'error',
+          title: 'Gagal Finalisasi',
+          text: res.message || 'Terjadi kesalahan',
+          confirmButtonText: 'OK',
+          confirmButtonColor: '#dc2626'
+        });
+        return;
       }
+  
+      // 3. Sukses — tampilkan ringkasan rapi
+      const d = res.data;
+      const s = d.summary || {};
+      const row = (label, val, color) => `
+        <tr>
+          <td style="padding:4px 8px; color:#6b7280; text-align:left;">${label}</td>
+          <td style="padding:4px 8px; text-align:right; font-weight:700; color:${color || '#111827'};">${val}</td>
+        </tr>
+      `;
+  
+      await Swal.fire({
+        icon: 'success',
+        title: 'Finalisasi Selesai',
+        html: `
+          <div style="text-align:left; font-size:0.9rem;">
+            <p style="margin-bottom:10px; color:#374151;">
+              Tanggal: <b>${d.tanggal}</b>
+            </p>
+            <table style="width:100%; border-collapse:collapse; background:#f9fafb; border-radius:8px; overflow:hidden;">
+              ${row('Total siswa', d.total)}
+              ${row('Hadir', s.hadir ?? 0, '#16a34a')}
+              ${row('Terlambat', s.terlambat ?? 0, '#ca8a04')}
+              ${row('Izin', s.izin ?? 0, '#ca8a04')}
+              ${row('Sakit', s.sakit ?? 0, '#ca8a04')}
+              ${row('Alfa', s.alfa ?? 0, '#dc2626')}
+            </table>
+            <p style="margin-top:12px; font-size:0.8rem; color:#6b7280;">
+              Auto-alpha gerbang: <b>${d.alphaGerbangAuto ?? 0}</b><br>
+              Auto-alpha mapel: <b>${d.alphaMapelAuto ?? 0}</b>
+            </p>
+          </div>
+        `,
+        confirmButtonText: 'OK',
+        confirmButtonColor: '#2563eb'
+      });
+  
+      await loadStatusFinalisasi();
+      if (typeof reloadRekapAdmin === 'function') reloadRekapAdmin();
+  
+    } catch (e) {
+      await Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: e.message,
+        confirmButtonText: 'OK',
+        confirmButtonColor: '#dc2626'
+      });
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Finalisasi Harian';
     }
-
-    async function hapusFinalisasiAdmin() {
-      const btn = document.getElementById('btnHapusFinalisasi');
-      if (!btn) return;
-
-      if (!confirm('Hapus finalisasi hari ini?\n\nSemua data Rekap_Harian untuk hari ini akan dihapus. Setelah itu Anda bisa finalisasi ulang.')) return;
-
-      btn.disabled = true;
-      btn.textContent = 'Menghapus…';
-
-      try {
-        const st = await API.post('getStatusFinalisasi', { token: Auth.getToken() });
-        const tanggal = st.success ? st.data.tanggal : null;
-        if (!tanggal) { alert('Tidak bisa menentukan tanggal.'); return; }
-
-        const res = await API.post('hapusFinalisasi', { token: Auth.getToken(), tanggal });
-        if (!res.success) {
-          alert('Gagal hapus finalisasi: ' + (res.message || 'Terjadi kesalahan'));
-          return;
-        }
-
-        alert(`Finalisasi ${tanggal} dihapus (${res.data.deleted} baris).`);
-        await loadStatusFinalisasi();
-        if (typeof reloadRekapAdmin === 'function') reloadRekapAdmin();
-      } catch (e) {
-        alert('Error: ' + e.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Hapus Finalisasi';
+  }
+  
+  async function hapusFinalisasiAdmin() {
+    const btn = document.getElementById('btnHapusFinalisasi');
+    if (!btn) return;
+  
+    // 1. Konfirmasi
+    const konfirm = await Swal.fire({
+      title: 'Hapus Finalisasi Hari Ini?',
+      html: `
+        <div style="text-align:left; font-size:0.9rem; line-height:1.6;">
+          <p>Semua data <b>Rekap_Harian</b> untuk hari ini akan <b style="color:#dc2626;">dihapus</b>.</p>
+          <p style="margin-top:8px; color:#6b7280; font-size:0.8rem;">
+            Setelah itu Anda bisa melakukan finalisasi ulang.
+          </p>
+        </div>
+      `,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Ya, Hapus',
+      cancelButtonText: 'Batal',
+      confirmButtonColor: '#dc2626',
+      cancelButtonColor: '#6b7280',
+      reverseButtons: true
+    });
+    if (!konfirm.isConfirmed) return;
+  
+    // 2. Loading state
+    btn.disabled = true;
+    btn.textContent = 'Menghapus…';
+    Swal.fire({
+      title: 'Menghapus finalisasi…',
+      text: 'Mohon tunggu sebentar',
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      didOpen: () => Swal.showLoading()
+    });
+  
+    try {
+      const st = await API.post('getStatusFinalisasi', { token: Auth.getToken() });
+      const tanggal = st.success ? st.data.tanggal : null;
+      if (!tanggal) {
+        await Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Tidak bisa menentukan tanggal.',
+          confirmButtonText: 'OK',
+          confirmButtonColor: '#dc2626'
+        });
+        return;
       }
+  
+      const res = await API.post('hapusFinalisasi', { token: Auth.getToken(), tanggal });
+  
+      if (!res.success) {
+        await Swal.fire({
+          icon: 'error',
+          title: 'Gagal Hapus Finalisasi',
+          text: res.message || 'Terjadi kesalahan',
+          confirmButtonText: 'OK',
+          confirmButtonColor: '#dc2626'
+        });
+        return;
+      }
+  
+      // 3. Sukses
+      await Swal.fire({
+        icon: 'success',
+        title: 'Finalisasi Dihapus',
+        html: `
+          <div style="font-size:0.9rem;">
+            <p>Tanggal <b>${tanggal}</b> berhasil dihapus.</p>
+            <p style="margin-top:6px; color:#6b7280; font-size:0.8rem;">
+              ${res.data.deleted} baris dihapus dari Rekap_Harian.
+            </p>
+          </div>
+        `,
+        confirmButtonText: 'OK',
+        confirmButtonColor: '#2563eb'
+      });
+  
+      await loadStatusFinalisasi();
+      if (typeof reloadRekapAdmin === 'function') reloadRekapAdmin();
+  
+    } catch (e) {
+      await Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: e.message,
+        confirmButtonText: 'OK',
+        confirmButtonColor: '#dc2626'
+      });
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Hapus Finalisasi';
     }
-
+  }
     // Pasang listener tombol Finalisasi
     document.addEventListener('DOMContentLoaded', () => {
       const btnFin = document.getElementById('btnFinalisasiHarian');
