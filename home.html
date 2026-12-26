@@ -306,6 +306,19 @@
       }
     }
 
+    // ✅ Helper aman: ambil user dari Auth baik sebagai const/let maupun window.Auth
+    function getAuthUserSafe() {
+      try {
+        if (typeof Auth !== 'undefined' && Auth && typeof Auth.getUser === 'function') {
+          return Auth.getUser();
+        }
+        if (window.Auth && typeof window.Auth.getUser === 'function') {
+          return window.Auth.getUser();
+        }
+      } catch (e) { /* ignore */ }
+      return null;
+    }
+
     // ============================================
     // FINALISASI HARIAN (ADMIN)
     // ============================================
@@ -544,7 +557,7 @@
     });
 
     window.addEventListener('DOMContentLoaded', async () => {
-      const user = Auth.getUser();
+      const user = getAuthUserSafe();
       if (!user) return;
 
       document.getElementById('greeting').textContent = `Halo, ${user.nama} 👋`;
@@ -719,7 +732,9 @@
       }
 
       rekapKelasDiajarList = res.data.jadwal || [];
-      totalPendingKelasDiajar = res.data.totalPending || 0;
+      const fromRoot = Number(res.data.totalPending || 0);
+      const fromItems = rekapKelasDiajarList.reduce((sum, it) => sum + (Number(it.pendingCount) || 0), 0);
+      totalPendingKelasDiajar = Math.max(fromRoot, fromItems);
 
       if (rekapKelasDiajarList.length === 0) {
         document.getElementById('kdEmpty').classList.remove('hidden');
@@ -802,7 +817,7 @@
         else if (status === 'izin') { badgeColor = 'bg-yellow-100 text-yellow-700'; label = 'Izin'; }
         else if (status === 'sakit') { badgeColor = 'bg-yellow-100 text-yellow-700'; label = 'Sakit'; }
         else if (status === 'alfa' || status === 'alpha') { badgeColor = 'bg-red-100 text-red-700'; label = 'Alfa'; }
-        else if (status === 'pending') { badgeColor = 'bg-orange-100 text-orange-700'; label = 'Pending'; } // ✅
+        else if (status === 'pending') { badgeColor = 'bg-orange-100 text-orange-700'; label = 'Pending'; }
         else if (status === 'belum_absen') { badgeColor = 'bg-gray-100 text-gray-500'; label = 'Belum Absen'; }
 
         return `
@@ -1045,14 +1060,14 @@
       }
     }
 
-            // ==========================================
+    // ==========================================
     // PENDING GUARD: SweetAlert saat Guru Keluar
     // ==========================================
     (function pasangGuardLogout() {
       if (window._logoutGuardInstalled) return;
       window._logoutGuardInstalled = true;
 
-      // Hitung pending dari data jadwal (fallback jika totalPending tidak ada)
+      // Hitung pending dari data jadwal (fallback jika totalPending tidak ada/0)
       function hitungPendingDariJadwal(list) {
         return (list || []).reduce((sum, it) => sum + (Number(it.pendingCount) || 0), 0);
       }
@@ -1060,12 +1075,18 @@
       // Ambil ulang data pending terbaru dari server
       async function cekPendingFresh() {
         try {
-          const res = await API.post('getRekapKelasDiajar', { token: Auth.getToken() });
+          const token = (typeof Auth !== 'undefined' && Auth && Auth.getToken)
+            ? Auth.getToken()
+            : (window.Auth && window.Auth.getToken ? window.Auth.getToken() : null);
+
+          if (!token) return totalPendingKelasDiajar;
+
+          const res = await API.post('getRekapKelasDiajar', { token });
           if (res && res.success && res.data) {
             rekapKelasDiajarList = res.data.jadwal || [];
-            totalPendingKelasDiajar = (res.data.totalPending !== undefined)
-              ? Number(res.data.totalPending)
-              : hitungPendingDariJadwal(rekapKelasDiajarList);
+            const fromRoot = Number(res.data.totalPending || 0);
+            const fromItems = hitungPendingDariJadwal(rekapKelasDiajarList);
+            totalPendingKelasDiajar = Math.max(fromRoot, fromItems);
           }
         } catch (err) {
           console.warn('Gagal cek pending saat logout:', err);
@@ -1075,8 +1096,8 @@
       }
 
       async function konfirmasiLogoutJikaPending() {
-        const user = (window.Auth && Auth.getUser) ? Auth.getUser() : null;
-        if (!user || user.role !== 'guru') return true;
+        const user = getAuthUserSafe();
+        if (!user || String(user.role).toLowerCase() !== 'guru') return true;
 
         await cekPendingFresh();
         if (totalPendingKelasDiajar <= 0) return true;
@@ -1108,14 +1129,21 @@
       function findLogoutTarget(el) {
         let node = el;
         for (let i = 0; i < 6 && node; i++) {
-          const teks = (node.textContent || '').trim().toLowerCase();
+          const cleanText = (node.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
           const onclickAttr = String((node.getAttribute && node.getAttribute('onclick')) || '').toLowerCase();
           const hrefAttr = String((node.getAttribute && node.getAttribute('href')) || '').toLowerCase();
           const idAttr = String(node.id || '').toLowerCase();
 
+          // teks harus pendek agar tidak salah mendeteksi container sidebar besar
+          const isLogoutText =
+            cleanText.length <= 25 &&
+            (cleanText === 'keluar' ||
+             cleanText.includes('logout') ||
+             cleanText === 'sign out' ||
+             cleanText === 'log out');
+
           if (
-            teks === 'keluar' ||
-            teks.includes('logout') ||
+            isLogoutText ||
             onclickAttr.includes('logout') ||
             onclickAttr.includes('keluar') ||
             hrefAttr.includes('logout') ||
@@ -1130,10 +1158,10 @@
         return null;
       }
 
-      // Intercept klik tombol Keluar
+      // Intercept klik tombol Keluar (capture phase)
       document.addEventListener('click', async function (e) {
-        const user = (window.Auth && Auth.getUser) ? Auth.getUser() : null;
-        if (!user || user.role !== 'guru') return;
+        const user = getAuthUserSafe();
+        if (!user || String(user.role).toLowerCase() !== 'guru') return;
 
         const logoutEl = findLogoutTarget(e.target);
         if (!logoutEl) return;
@@ -1154,25 +1182,46 @@
         }
       }, true);
 
-      // Safety net: bungkus Auth.logout jika tombol keluar memanggil fungsi ini langsung
-      if (window.Auth && typeof Auth.logout === 'function' && !Auth._guardWrapped) {
-        const origLogout = Auth.logout.bind(Auth);
-        Auth.logout = async function () {
+      // Safety net: bungkus Auth.logout jika tombol memanggil fungsi ini langsung
+      const authObj =
+        (typeof Auth !== 'undefined' && Auth) ? Auth :
+        (window.Auth && window.Auth) ? window.Auth : null;
+
+      if (authObj && typeof authObj.logout === 'function' && !authObj._guardWrapped) {
+        const origLogout = authObj.logout.bind(authObj);
+        authObj.logout = async function () {
           if (window._bypassLogoutGuard) {
             window._bypassLogoutGuard = false;
             return origLogout();
           }
-          const user = (window.Auth && Auth.getUser) ? Auth.getUser() : null;
-          if (user && user.role === 'guru') {
+          const user = getAuthUserSafe();
+          if (user && String(user.role).toLowerCase() === 'guru') {
             const bolehLanjut = await konfirmasiLogoutJikaPending();
             if (!bolehLanjut) return;
           }
           return origLogout();
         };
-        Auth._guardWrapped = true;
+        authObj._guardWrapped = true;
       }
     })();
-        
+
+    // Auto-refresh data kelas diajar tiap 60 detik saat Guru membuka halaman
+    setInterval(() => {
+      const user = getAuthUserSafe();
+      if (user && String(user.role).toLowerCase() === 'guru' && document.visibilityState === 'visible') {
+        loadKelasDiajar();
+      }
+    }, 60000);
+
+    // Refresh data pending saat tab kembali aktif
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        const user = getAuthUserSafe();
+        if (user && String(user.role).toLowerCase() === 'guru') {
+          loadKelasDiajar();
+        }
+      }
+    });
   </script>
 </body>
 </html>
