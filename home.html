@@ -86,41 +86,108 @@
 
   <!-- GURU -->
   <div id="panelGuru" class="hidden space-y-6">
-    <div id="panelWaliKelas" class="hidden">
-      <div class="bg-white rounded-xl shadow-sm border border-blue-200 overflow-hidden">
-        <div class="bg-blue-600 p-4 text-white flex justify-between items-center">
-          <h2 class="font-bold flex items-center gap-2">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-            Rekap Kelas Wali: <span id="infoWaliKelas">-</span>
-          </h2>
-          <span class="text-xs bg-blue-700/50 px-2 py-1 rounded" id="tanggalWaliKelas">-</span>
-        </div>
-        <div class="p-4">
-          <div class="grid grid-cols-4 gap-2 mb-4 text-center">
-            <div class="bg-gray-50 p-2 rounded-lg border">
-              <p class="text-[10px] text-gray-500 font-bold uppercase">Total</p>
-              <p class="text-lg font-bold text-gray-800" id="wkTotal">0</p>
-            </div>
-            <div class="bg-green-50 p-2 rounded-lg border border-green-100">
-              <p class="text-[10px] text-green-600 font-bold uppercase">Hadir</p>
-              <p class="text-lg font-bold text-green-600" id="wkHadir">0</p>
-            </div>
-            <div class="bg-yellow-50 p-2 rounded-lg border border-yellow-100">
-              <p class="text-[10px] text-yellow-600 font-bold uppercase">Izin/Sakit</p>
-              <p class="text-lg font-bold text-yellow-600" id="wkIzin">0</p>
-            </div>
-            <div class="bg-red-50 p-2 rounded-lg border border-red-100">
-              <p class="text-[10px] text-red-600 font-bold uppercase">Alpha</p>
-              <p class="text-lg font-bold text-red-600" id="wkAlpha">0</p>
-            </div>
+
+    <!-- GRID 2 KOLOM: WALI KELAS & KELAS DIAJAR -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+      <!-- KOLOM 1: WALI KELAS -->
+      <div id="panelWaliKelas" class="hidden">
+        <div class="bg-white rounded-xl shadow-sm border border-blue-200 overflow-hidden h-full flex flex-col">
+          <div class="bg-blue-600 p-4 text-white flex justify-between items-center">
+            <h2 class="font-bold flex items-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+              Rekap Kelas Wali: <span id="infoWaliKelas">-</span>
+            </h2>
+            <span class="text-xs bg-blue-700/50 px-2 py-1 rounded" id="tanggalWaliKelas">-</span>
           </div>
-          <div class="max-h-60 overflow-y-auto space-y-2 pr-1">
-            <div id="listWaliKelas" class="space-y-2"></div>
+          <div class="p-4 flex-1 flex flex-col">
+            <div class="grid grid-cols-4 gap-2 mb-4 text-center">
+              <div class="bg-gray-50 p-2 rounded-lg border">
+                <p class="text-[10px] text-gray-500 font-bold uppercase">Total</p>
+                <p class="text-lg font-bold text-gray-800" id="wkTotal">0</p>
+              </div>
+              <div class="bg-green-50 p-2 rounded-lg border border-green-100">
+                <p class="text-[10px] text-green-600 font-bold uppercase">Hadir</p>
+                <p class="text-lg font-bold text-green-600" id="wkHadir">0</p>
+              </div>
+              <div class="bg-yellow-50 p-2 rounded-lg border border-yellow-100">
+                <p class="text-[10px] text-yellow-600 font-bold uppercase">Izin/Sakit</p>
+                <p class="text-lg font-bold text-yellow-600" id="wkIzin">0</p>
+              </div>
+              <div class="bg-red-50 p-2 rounded-lg border border-red-100">
+                <p class="text-[10px] text-red-600 font-bold uppercase">Alpha</p>
+                <p class="text-lg font-bold text-red-600" id="wkAlpha">0</p>
+              </div>
+            </div>
+            <div class="flex-1 overflow-y-auto space-y-2 pr-1 max-h-60">
+              <div id="listWaliKelas" class="space-y-2"></div>
+            </div>
           </div>
         </div>
       </div>
+
+      <!-- KOLOM 2: KELAS DIAJAR (SESUAI JADWAL & SESI HARI INI) -->
+      <div id="panelKelasDiajar" class="hidden">
+        <div class="bg-white rounded-xl shadow-sm border border-indigo-200 overflow-hidden h-full flex flex-col">
+          <div class="bg-indigo-600 p-4 text-white flex justify-between items-center">
+            <h2 class="font-bold flex items-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+              Rekap Kelas Diajar
+            </h2>
+            <span class="text-xs bg-indigo-700/50 px-2 py-1 rounded" id="tanggalKelasDiajar">-</span>
+          </div>
+
+          <div class="p-4 flex-1 flex flex-col">
+            <div id="kdEmpty" class="hidden text-center text-sm text-gray-400 py-8">
+              Tidak ada jadwal mengajar hari ini.
+            </div>
+
+            <div id="kdContent" class="flex-1 flex flex-col">
+              <div class="mb-3">
+                <label class="block text-[10px] font-bold uppercase text-gray-500 mb-1">Pilih Sesi / Kelas Hari Ini</label>
+                <select id="selectSesiDiajar"
+                  class="w-full px-3 py-2 border rounded-lg text-sm bg-gray-50 font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </select>
+              </div>
+
+              <div class="flex items-center justify-between mb-3 bg-indigo-50 border border-indigo-100 rounded-lg px-3 py-2">
+                <div>
+                  <div class="text-xs font-bold text-indigo-900" id="kdMapelKelas">-</div>
+                  <div class="text-[11px] text-indigo-700" id="kdJamInfo">-</div>
+                </div>
+                <span id="kdStatusSesi" class="text-[10px] font-bold uppercase px-2 py-1 rounded bg-gray-200 text-gray-700">-</span>
+              </div>
+
+              <div class="grid grid-cols-4 gap-2 mb-4 text-center">
+                <div class="bg-gray-50 p-2 rounded-lg border">
+                  <p class="text-[10px] text-gray-500 font-bold uppercase">Total</p>
+                  <p class="text-lg font-bold text-gray-800" id="kdTotal">0</p>
+                </div>
+                <div class="bg-green-50 p-2 rounded-lg border border-green-100">
+                  <p class="text-[10px] text-green-600 font-bold uppercase">Hadir</p>
+                  <p class="text-lg font-bold text-green-600" id="kdHadir">0</p>
+                </div>
+                <div class="bg-yellow-50 p-2 rounded-lg border border-yellow-100">
+                  <p class="text-[10px] text-yellow-600 font-bold uppercase">Izin/Sakit</p>
+                  <p class="text-lg font-bold text-yellow-600" id="kdIzin">0</p>
+                </div>
+                <div class="bg-red-50 p-2 rounded-lg border border-red-100">
+                  <p class="text-[10px] text-red-600 font-bold uppercase">Alpha/Belum</p>
+                  <p class="text-lg font-bold text-red-600" id="kdAlpha">0</p>
+                </div>
+              </div>
+
+              <div class="flex-1 overflow-y-auto space-y-2 pr-1 max-h-60">
+                <div id="listKelasDiajar" class="space-y-2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </div>
 
+    <!-- PERSETUJUAN IZIN SISWA -->
     <div>
       <h2 class="font-bold text-gray-800 text-lg mb-3 flex items-center gap-2">
         <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
@@ -218,6 +285,7 @@
   <script>
     let koreksiUserId = null;
     let currentWaliKelas = '';
+    let rekapKelasDiajarList = [];
 
     function escapeJsStr(v) {
       return String(v ?? '')
@@ -273,208 +341,199 @@
       }
     }
 
-    // ============================================
-    // FINALISASI HARIAN (ADMIN) — SweetAlert2
-    // ============================================
+    async function finalisasiHarianAdmin() {
+      const btn = document.getElementById('btnFinalisasiHarian');
+      if (!btn) return;
 
-  async function finalisasiHarianAdmin() {
-    const btn = document.getElementById('btnFinalisasiHarian');
-    if (!btn) return;
-  
-    // 1. Konfirmasi
-    const konfirm = await Swal.fire({
-      title: 'Finalisasi Harian?',
-      html: `
-        <div style="text-align:left; font-size:0.9rem; line-height:1.6;">
-          <p>Siswa tanpa scan gerbang akan ditandai <b style="color:#dc2626;">ALFA otomatis</b>.</p>
-          <p style="margin-top:8px; color:#6b7280; font-size:0.8rem;">
-            Tindakan ini bisa diulang dengan menghapus finalisasi dulu.
-          </p>
-        </div>
-      `,
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: 'Ya, Finalisasi',
-      cancelButtonText: 'Batal',
-      confirmButtonColor: '#2563eb',
-      cancelButtonColor: '#6b7280',
-      reverseButtons: true
-    });
-    if (!konfirm.isConfirmed) return;
-  
-    // 2. Loading state (tombol + SweetAlert loading)
-    btn.disabled = true;
-    btn.textContent = 'Memproses…';
-    Swal.fire({
-      title: 'Memproses finalisasi…',
-      text: 'Mohon tunggu sebentar',
-      allowOutsideClick: false,
-      allowEscapeKey: false,
-      didOpen: () => Swal.showLoading()
-    });
-  
-    try {
-      const res = await API.post('finalisasiHarian', { token: Auth.getToken() });
-  
-      if (!res.success) {
-        await Swal.fire({
-          icon: 'error',
-          title: 'Gagal Finalisasi',
-          text: res.message || 'Terjadi kesalahan',
-          confirmButtonText: 'OK',
-          confirmButtonColor: '#dc2626'
-        });
-        return;
-      }
-  
-      // 3. Sukses — tampilkan ringkasan rapi
-      const d = res.data;
-      const s = d.summary || {};
-      const row = (label, val, color) => `
-        <tr>
-          <td style="padding:4px 8px; color:#6b7280; text-align:left;">${label}</td>
-          <td style="padding:4px 8px; text-align:right; font-weight:700; color:${color || '#111827'};">${val}</td>
-        </tr>
-      `;
-  
-      await Swal.fire({
-        icon: 'success',
-        title: 'Finalisasi Selesai',
+      const konfirm = await Swal.fire({
+        title: 'Finalisasi Harian?',
         html: `
-          <div style="text-align:left; font-size:0.9rem;">
-            <p style="margin-bottom:10px; color:#374151;">
-              Tanggal: <b>${d.tanggal}</b>
-            </p>
-            <table style="width:100%; border-collapse:collapse; background:#f9fafb; border-radius:8px; overflow:hidden;">
-              ${row('Total siswa', d.total)}
-              ${row('Hadir', s.hadir ?? 0, '#16a34a')}
-              ${row('Terlambat', s.terlambat ?? 0, '#ca8a04')}
-              ${row('Izin', s.izin ?? 0, '#ca8a04')}
-              ${row('Sakit', s.sakit ?? 0, '#ca8a04')}
-              ${row('Alfa', s.alfa ?? 0, '#dc2626')}
-            </table>
-            <p style="margin-top:12px; font-size:0.8rem; color:#6b7280;">
-              Auto-alpha gerbang: <b>${d.alphaGerbangAuto ?? 0}</b><br>
-              Auto-alpha mapel: <b>${d.alphaMapelAuto ?? 0}</b>
+          <div style="text-align:left; font-size:0.9rem; line-height:1.6;">
+            <p>Siswa tanpa scan gerbang akan ditandai <b style="color:#dc2626;">ALFA otomatis</b>.</p>
+            <p style="margin-top:8px; color:#6b7280; font-size:0.8rem;">
+              Tindakan ini bisa diulang dengan menghapus finalisasi dulu.
             </p>
           </div>
         `,
-        confirmButtonText: 'OK',
-        confirmButtonColor: '#2563eb'
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Finalisasi',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#2563eb',
+        cancelButtonColor: '#6b7280',
+        reverseButtons: true
       });
-  
-      await loadStatusFinalisasi();
-      if (typeof reloadRekapAdmin === 'function') reloadRekapAdmin();
-  
-    } catch (e) {
-      await Swal.fire({
-        icon: 'error',
-        title: 'Error',
-        text: e.message,
-        confirmButtonText: 'OK',
-        confirmButtonColor: '#dc2626'
+      if (!konfirm.isConfirmed) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Memproses…';
+      Swal.fire({
+        title: 'Memproses finalisasi…',
+        text: 'Mohon tunggu sebentar',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: () => Swal.showLoading()
       });
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Finalisasi Harian';
-    }
-  }
-  
-  async function hapusFinalisasiAdmin() {
-    const btn = document.getElementById('btnHapusFinalisasi');
-    if (!btn) return;
-  
-    // 1. Konfirmasi
-    const konfirm = await Swal.fire({
-      title: 'Hapus Finalisasi Hari Ini?',
-      html: `
-        <div style="text-align:left; font-size:0.9rem; line-height:1.6;">
-          <p>Semua data <b>Rekap_Harian</b> untuk hari ini akan <b style="color:#dc2626;">dihapus</b>.</p>
-          <p style="margin-top:8px; color:#6b7280; font-size:0.8rem;">
-            Setelah itu Anda bisa melakukan finalisasi ulang.
-          </p>
-        </div>
-      `,
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonText: 'Ya, Hapus',
-      cancelButtonText: 'Batal',
-      confirmButtonColor: '#dc2626',
-      cancelButtonColor: '#6b7280',
-      reverseButtons: true
-    });
-    if (!konfirm.isConfirmed) return;
-  
-    // 2. Loading state
-    btn.disabled = true;
-    btn.textContent = 'Menghapus…';
-    Swal.fire({
-      title: 'Menghapus finalisasi…',
-      text: 'Mohon tunggu sebentar',
-      allowOutsideClick: false,
-      allowEscapeKey: false,
-      didOpen: () => Swal.showLoading()
-    });
-  
-    try {
-      const st = await API.post('getStatusFinalisasi', { token: Auth.getToken() });
-      const tanggal = st.success ? st.data.tanggal : null;
-      if (!tanggal) {
+
+      try {
+        const res = await API.post('finalisasiHarian', { token: Auth.getToken() });
+
+        if (!res.success) {
+          await Swal.fire({
+            icon: 'error',
+            title: 'Gagal Finalisasi',
+            text: res.message || 'Terjadi kesalahan',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#dc2626'
+          });
+          return;
+        }
+
+        const d = res.data;
+        const s = d.summary || {};
+        const row = (label, val, color) => `
+          <tr>
+            <td style="padding:4px 8px; color:#6b7280; text-align:left;">${label}</td>
+            <td style="padding:4px 8px; text-align:right; font-weight:700; color:${color || '#111827'};">${val}</td>
+          </tr>
+        `;
+
+        await Swal.fire({
+          icon: 'success',
+          title: 'Finalisasi Selesai',
+          html: `
+            <div style="text-align:left; font-size:0.9rem;">
+              <p style="margin-bottom:10px; color:#374151;">
+                Tanggal: <b>${d.tanggal}</b>
+              </p>
+              <table style="width:100%; border-collapse:collapse; background:#f9fafb; border-radius:8px; overflow:hidden;">
+                ${row('Total siswa', d.total)}
+                ${row('Hadir', s.hadir ?? 0, '#16a34a')}
+                ${row('Terlambat', s.terlambat ?? 0, '#ca8a04')}
+                ${row('Izin', s.izin ?? 0, '#ca8a04')}
+                ${row('Sakit', s.sakit ?? 0, '#ca8a04')}
+                ${row('Alfa', s.alfa ?? 0, '#dc2626')}
+              </table>
+              <p style="margin-top:12px; font-size:0.8rem; color:#6b7280;">
+                Auto-alpha gerbang: <b>${d.alphaGerbangAuto ?? 0}</b><br>
+                Auto-alpha mapel: <b>${d.alphaMapelAuto ?? 0}</b>
+              </p>
+            </div>
+          `,
+          confirmButtonText: 'OK',
+          confirmButtonColor: '#2563eb'
+        });
+
+        await loadStatusFinalisasi();
+        if (typeof reloadRekapAdmin === 'function') reloadRekapAdmin();
+
+      } catch (e) {
         await Swal.fire({
           icon: 'error',
           title: 'Error',
-          text: 'Tidak bisa menentukan tanggal.',
+          text: e.message,
           confirmButtonText: 'OK',
           confirmButtonColor: '#dc2626'
         });
-        return;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Finalisasi Harian';
       }
-  
-      const res = await API.post('hapusFinalisasi', { token: Auth.getToken(), tanggal });
-  
-      if (!res.success) {
-        await Swal.fire({
-          icon: 'error',
-          title: 'Gagal Hapus Finalisasi',
-          text: res.message || 'Terjadi kesalahan',
-          confirmButtonText: 'OK',
-          confirmButtonColor: '#dc2626'
-        });
-        return;
-      }
-  
-      // 3. Sukses
-      await Swal.fire({
-        icon: 'success',
-        title: 'Finalisasi Dihapus',
+    }
+
+    async function hapusFinalisasiAdmin() {
+      const btn = document.getElementById('btnHapusFinalisasi');
+      if (!btn) return;
+
+      const konfirm = await Swal.fire({
+        title: 'Hapus Finalisasi Hari Ini?',
         html: `
-          <div style="font-size:0.9rem;">
-            <p>Tanggal <b>${tanggal}</b> berhasil dihapus.</p>
-            <p style="margin-top:6px; color:#6b7280; font-size:0.8rem;">
-              ${res.data.deleted} baris dihapus dari Rekap_Harian.
+          <div style="text-align:left; font-size:0.9rem; line-height:1.6;">
+            <p>Semua data <b>Rekap_Harian</b> untuk hari ini akan <b style="color:#dc2626;">dihapus</b>.</p>
+            <p style="margin-top:8px; color:#6b7280; font-size:0.8rem;">
+              Setelah itu Anda bisa melakukan finalisasi ulang.
             </p>
           </div>
         `,
-        confirmButtonText: 'OK',
-        confirmButtonColor: '#2563eb'
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Hapus',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#6b7280',
+        reverseButtons: true
       });
-  
-      await loadStatusFinalisasi();
-      if (typeof reloadRekapAdmin === 'function') reloadRekapAdmin();
-  
-    } catch (e) {
-      await Swal.fire({
-        icon: 'error',
-        title: 'Error',
-        text: e.message,
-        confirmButtonText: 'OK',
-        confirmButtonColor: '#dc2626'
+      if (!konfirm.isConfirmed) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Menghapus…';
+      Swal.fire({
+        title: 'Menghapus finalisasi…',
+        text: 'Mohon tunggu sebentar',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: () => Swal.showLoading()
       });
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Hapus Finalisasi';
+
+      try {
+        const st = await API.post('getStatusFinalisasi', { token: Auth.getToken() });
+        const tanggal = st.success ? st.data.tanggal : null;
+        if (!tanggal) {
+          await Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Tidak bisa menentukan tanggal.',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#dc2626'
+          });
+          return;
+        }
+
+        const res = await API.post('hapusFinalisasi', { token: Auth.getToken(), tanggal });
+
+        if (!res.success) {
+          await Swal.fire({
+            icon: 'error',
+            title: 'Gagal Hapus Finalisasi',
+            text: res.message || 'Terjadi kesalahan',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#dc2626'
+          });
+          return;
+        }
+
+        await Swal.fire({
+          icon: 'success',
+          title: 'Finalisasi Dihapus',
+          html: `
+            <div style="font-size:0.9rem;">
+              <p>Tanggal <b>${tanggal}</b> berhasil dihapus.</p>
+              <p style="margin-top:6px; color:#6b7280; font-size:0.8rem;">
+                ${res.data.deleted} baris dihapus dari Rekap_Harian.
+              </p>
+            </div>
+          `,
+          confirmButtonText: 'OK',
+          confirmButtonColor: '#2563eb'
+        });
+
+        await loadStatusFinalisasi();
+        if (typeof reloadRekapAdmin === 'function') reloadRekapAdmin();
+
+      } catch (e) {
+        await Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: e.message,
+          confirmButtonText: 'OK',
+          confirmButtonColor: '#dc2626'
+        });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Hapus Finalisasi';
+      }
     }
-  }
+
     // Pasang listener tombol Finalisasi
     document.addEventListener('DOMContentLoaded', () => {
       const btnFin = document.getElementById('btnFinalisasiHarian');
@@ -492,15 +551,20 @@
 
       if (user.role === 'admin') {
         document.getElementById('panelAdmin').classList.remove('hidden');
-        // ✅ FIX #1: panggil di sini (bukan di branch siswa)
         loadStatusFinalisasi();
       } else if (user.role === 'guru') {
         document.getElementById('panelGuru').classList.remove('hidden');
         loadPersetujuanIzin();
-        if (user.wali_kelas) loadWaliKelas(user.wali_kelas);
+        if (user.wali_kelas) {
+          loadWaliKelas(user.wali_kelas);
+        } else {
+          // Jika bukan wali kelas, kolom 2 ambil lebar penuh
+          const panelKD = document.getElementById('panelKelasDiajar');
+          if (panelKD) panelKD.classList.add('lg:col-span-2');
+        }
+        loadKelasDiajar();
       } else if (user.role === 'siswa') {
         document.getElementById('panelSiswa').classList.remove('hidden');
-        // ✅ FIX #1: hapus loadStatusFinalisasi() dari sini (tidak relevan untuk siswa)
       }
 
       const res = await API.post('getRekap', { token: Auth.getToken() });
@@ -570,7 +634,6 @@
           listAlpha.innerHTML = html;
         }
 
-        // ✅ FIX #2: panggil ulang setelah render agar badge sinkron dengan status terbaru
         loadStatusFinalisasi();
 
       } else if (user.role === 'siswa') {
@@ -633,6 +696,123 @@
         loadRiwayatIzinSiswa();
       }
     });
+
+    // ==========================================
+    // KELAS DIAJAR (GURU MAPEL / SESI)
+    // ==========================================
+    async function loadKelasDiajar() {
+      const panel = document.getElementById('panelKelasDiajar');
+      if (!panel) return;
+      panel.classList.remove('hidden');
+
+      const today = new Date();
+      document.getElementById('tanggalKelasDiajar').textContent =
+        today.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+
+      const res = await API.post('getRekapKelasDiajar', { token: Auth.getToken() });
+      if (!res.success) {
+        document.getElementById('kdEmpty').classList.remove('hidden');
+        document.getElementById('kdEmpty').textContent = 'Gagal memuat: ' + res.message;
+        document.getElementById('kdContent').classList.add('hidden');
+        return;
+      }
+
+      rekapKelasDiajarList = res.data.jadwal || [];
+
+      if (rekapKelasDiajarList.length === 0) {
+        document.getElementById('kdEmpty').classList.remove('hidden');
+        document.getElementById('kdContent').classList.add('hidden');
+        return;
+      }
+
+      document.getElementById('kdEmpty').classList.add('hidden');
+      document.getElementById('kdContent').classList.remove('hidden');
+
+      const sel = document.getElementById('selectSesiDiajar');
+      sel.innerHTML = rekapKelasDiajarList.map((item, idx) => {
+        const statusLabel = item.status_sesi === 'open' ? 'OPEN'
+          : item.status_sesi === 'closed' ? 'CLOSED'
+          : item.status_sesi === 'waktunya_buka' ? 'WAKTUNYA'
+          : item.status_sesi === 'terlewat' ? 'TERLEWAT'
+          : 'BELUM BUKA';
+        return `<option value="${idx}">
+          ${item.jam_mulai}-${item.jam_selesai} • ${item.kelas} • ${item.mapel_nama} (Jam ke-${item.jam_ke}) [${statusLabel}]
+        </option>`;
+      }).join('');
+
+      let defaultIdx = rekapKelasDiajarList.findIndex(x => x.status_sesi === 'open');
+      if (defaultIdx === -1) {
+        defaultIdx = rekapKelasDiajarList.findIndex(x => x.status_sesi === 'waktunya_buka');
+      }
+      if (defaultIdx === -1) defaultIdx = 0;
+
+      sel.value = String(defaultIdx);
+      sel.onchange = () => renderSesiDiajar(Number(sel.value));
+      renderSesiDiajar(defaultIdx);
+    }
+
+    function renderSesiDiajar(idx) {
+      const item = rekapKelasDiajarList[idx];
+      if (!item) return;
+
+      document.getElementById('kdMapelKelas').textContent =
+        `${item.mapel_nama} — ${item.kelas} (Jam ke-${item.jam_ke})`;
+      document.getElementById('kdJamInfo').textContent =
+        `${item.jam_mulai} – ${item.jam_selesai}`;
+
+      const badge = document.getElementById('kdStatusSesi');
+      const st = item.status_sesi;
+      if (st === 'open') {
+        badge.textContent = 'SESI OPEN';
+        badge.className = 'text-[10px] font-bold uppercase px-2 py-1 rounded bg-green-100 text-green-700';
+      } else if (st === 'closed') {
+        badge.textContent = 'SESI CLOSED';
+        badge.className = 'text-[10px] font-bold uppercase px-2 py-1 rounded bg-gray-200 text-gray-700';
+      } else if (st === 'waktunya_buka') {
+        badge.textContent = 'BELUM DIBUKA';
+        badge.className = 'text-[10px] font-bold uppercase px-2 py-1 rounded bg-yellow-100 text-yellow-700';
+      } else if (st === 'terlewat') {
+        badge.textContent = 'TERLEWAT';
+        badge.className = 'text-[10px] font-bold uppercase px-2 py-1 rounded bg-red-100 text-red-700';
+      } else {
+        badge.textContent = 'BELUM BUKA';
+        badge.className = 'text-[10px] font-bold uppercase px-2 py-1 rounded bg-gray-100 text-gray-600';
+      }
+
+      document.getElementById('kdTotal').textContent = item.total;
+      document.getElementById('kdHadir').textContent = item.hadir;
+      document.getElementById('kdIzin').textContent = item.izinSakit;
+      document.getElementById('kdAlpha').textContent = item.alpha + item.belum_absen;
+
+      const list = document.getElementById('listKelasDiajar');
+      if (!item.detail || item.detail.length === 0) {
+        list.innerHTML = '<div class="text-center text-sm text-gray-400 py-4">Belum ada data siswa.</div>';
+        return;
+      }
+
+      list.innerHTML = item.detail.map(s => {
+        const status = String(s.status || '').toLowerCase();
+        let badgeColor = 'bg-gray-100 text-gray-600';
+        let label = status;
+
+        if (status === 'hadir') { badgeColor = 'bg-green-100 text-green-700'; label = 'Hadir'; }
+        else if (status === 'terlambat') { badgeColor = 'bg-yellow-100 text-yellow-700'; label = 'Terlambat'; }
+        else if (status === 'izin') { badgeColor = 'bg-yellow-100 text-yellow-700'; label = 'Izin'; }
+        else if (status === 'sakit') { badgeColor = 'bg-yellow-100 text-yellow-700'; label = 'Sakit'; }
+        else if (status === 'alfa' || status === 'alpha') { badgeColor = 'bg-red-100 text-red-700'; label = 'Alfa'; }
+        else if (status === 'belum_absen') { badgeColor = 'bg-gray-100 text-gray-500'; label = 'Belum Absen'; }
+
+        return `
+          <div class="flex justify-between items-center bg-gray-50 p-2 rounded border border-gray-100 gap-2">
+            <div>
+              <div class="text-sm font-semibold text-gray-800">${s.nama}</div>
+              <div class="text-[10px] text-gray-500">NISN: ${s.nisn}</div>
+            </div>
+            <span class="px-2 py-1 text-[10px] font-bold uppercase rounded ${badgeColor}">${label}</span>
+          </div>
+        `;
+      }).join('');
+    }
 
     // ==========================================
     // IZIN (SISWA)
