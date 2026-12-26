@@ -78,58 +78,27 @@
           e.stopImmediatePropagation();
           e.stopPropagation();
 
-          
-        let pending = Number(window.totalPendingKelasDiajar || 0);
-        
-        // Refresh dan hitung ulang jumlah siswa PENDING dari server
-        try {
-          if (
-            typeof API !== 'undefined' &&
-            API &&
-            typeof API.post === 'function' &&
-            typeof Auth !== 'undefined' &&
-            Auth &&
-            typeof Auth.getToken === 'function'
-          ) {
-            const token = Auth.getToken();
-        
-            if (token) {
-              const res = await API.post('getRekapKelasDiajar', { token });
-        
-              if (res && res.success && res.data) {
-                const list = res.data.jadwal || [];
-        
-                // Hitung PENDING berdasarkan detail siswa
-                const fromDetails = list.reduce((total, item) => {
-                  const detail = item.detail || [];
-        
-                  const jumlahPending = detail.filter(s =>
-                    String(s.status || '').trim().toLowerCase() === 'pending'
-                  ).length;
-        
-                  // Gunakan angka terbesar agar tidak menghitung ganda
-                  const jumlahItem = Math.max(
-                    Number(item.pendingCount) || 0,
-                    jumlahPending
-                  );
-        
-                  return total + jumlahItem;
-                }, 0);
-        
-                const fromRoot = Number(res.data.totalPending) || 0;
-        
-                // Ambil jumlah terbesar dari sumber data server
-                pending = Math.max(fromRoot, fromDetails);
-        
-                // Perbarui nilai global
-                window.totalPendingKelasDiajar = pending;
+          let pending = Number(window.totalPendingKelasDiajar || 0);
+
+          // Coba refresh dari server untuk angka terbaru
+          try {
+            if (typeof API !== 'undefined' && API && typeof API.post === 'function' &&
+                typeof Auth !== 'undefined' && Auth && typeof Auth.getToken === 'function') {
+              const token = Auth.getToken();
+              if (token) {
+                const res = await API.post('getRekapKelasDiajar', { token });
+                if (res && res.success && res.data) {
+                  const list = res.data.jadwal || [];
+                  const fromRoot = Number(res.data.totalPending || 0);
+                  const fromItems = list.reduce((s, it) => s + (Number(it.pendingCount) || 0), 0);
+                  pending = Math.max(fromRoot, fromItems, pending);
+                  window.totalPendingKelasDiajar = pending;
+                }
               }
             }
+          } catch (err) {
+            console.warn('Gagal cek pending saat logout:', err);
           }
-        } catch (err) {
-          console.warn('Gagal cek pending saat logout:', err);
-        }
-
 
           if (pending <= 0) {
             window.__bypassLogoutGuard = true;
@@ -443,32 +412,16 @@
     </div>
   </div>
 
-  
-  <!-- MODAL KOREKSI ABSENSI MAPEL -->
-  <div id="koreksiMapelModal"
-    class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
-  
+  <!-- MODAL KOREKSI ABSENSI MAPEL (TERPISAH DARI KOREKSI WALI KELAS) -->
+  <div id="koreksiMapelModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-md p-6">
-  
-      <h2 class="text-lg font-bold mb-1">
-        Koreksi Absensi Mapel
-      </h2>
-  
-      <p class="text-sm text-gray-500 mb-4">
-        Siswa:
-        <span id="koreksiMapelNama"
-          class="font-semibold text-gray-800"></span>
-      </p>
-  
+      <h2 class="text-lg font-bold mb-1">Koreksi Absensi Mapel</h2>
+      <p class="text-sm text-gray-500 mb-4">Siswa: <span id="koreksiMapelNama" class="font-semibold text-gray-800"></span></p>
+
       <div class="space-y-4">
-  
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">
-            Status Baru
-          </label>
-  
-          <select id="koreksiMapelStatus"
-            class="w-full px-3 py-2 border rounded-lg">
+          <label class="block text-sm font-medium text-gray-700 mb-1">Status Baru</label>
+          <select id="koreksiMapelStatus" class="w-full px-3 py-2 border rounded-lg">
             <option value="hadir">Hadir</option>
             <option value="terlambat">Terlambat</option>
             <option value="izin">Izin</option>
@@ -476,40 +429,18 @@
             <option value="alfa">Alfa</option>
           </select>
         </div>
-  
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">
-            Alasan Koreksi
-          </label>
-  
-          <textarea id="koreksiMapelAlasan"
-            rows="3"
-            class="w-full px-3 py-2 border rounded-lg"
-            placeholder="Tuliskan alasan koreksi..."></textarea>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Alasan Koreksi</label>
+          <textarea id="koreksiMapelAlasan" rows="3" class="w-full px-3 py-2 border rounded-lg" placeholder="Tuliskan alasan koreksi..."></textarea>
         </div>
-  
       </div>
-  
+
       <div class="flex gap-2 justify-end pt-4">
-  
-        <button type="button"
-          onclick="closeKoreksiMapelModal()"
-          class="px-4 py-2 text-gray-600 font-medium hover:bg-gray-100 rounded-lg">
-          Batal
-        </button>
-  
-        <button type="button"
-          id="btnSimpanKoreksiMapel"
-          onclick="submitKoreksiMapel()"
-          class="px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700">
-          Simpan
-        </button>
-  
+        <button type="button" onclick="closeKoreksiMapelModal()" class="px-4 py-2 text-gray-600 font-medium hover:bg-gray-100 rounded-lg">Batal</button>
+        <button type="button" id="btnSimpanKoreksiMapel" onclick="submitKoreksiMapel()" class="px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50">Simpan</button>
       </div>
     </div>
   </div>
-
-  
 
   <script src="config.js"></script>
   <script src="api.js"></script>
@@ -517,6 +448,8 @@
   <script>
     let koreksiUserId = null;
     let currentWaliKelas = '';
+    let koreksiMapelSesiId = null;
+    let koreksiMapelUserId = null;
     let rekapKelasDiajarList = [];
     let totalPendingKelasDiajar = 0;
 
@@ -1028,7 +961,10 @@
       document.getElementById('kdTotal').textContent = item.total;
       document.getElementById('kdHadir').textContent = item.hadir;
       document.getElementById('kdIzin').textContent = item.izinSakit;
-      document.getElementById('kdAlpha').textContent = item.alpha + item.belum_absen + (item.pendingCount || 0);
+      document.getElementById('kdAlpha').textContent =
+        (Number(item.alpha) || 0) +
+        (Number(item.belum_absen) || 0) +
+        (Number(item.pendingCount) || 0);
 
       const list = document.getElementById('listKelasDiajar');
       if (!item.detail || item.detail.length === 0) {
@@ -1037,127 +973,126 @@
       }
 
       list.innerHTML = item.detail.map(s => {
-        const status = String(s.status || '').toLowerCase();
+        const status = String(s.status || '').trim().toLowerCase();
         let badgeColor = 'bg-gray-100 text-gray-600';
-        let label = status;
+        let label = status || 'Belum Absen';
 
-        if (status === 'hadir') { badgeColor = 'bg-green-100 text-green-700'; label = 'Hadir'; }
-        else if (status === 'terlambat') { badgeColor = 'bg-yellow-100 text-yellow-700'; label = 'Terlambat'; }
-        else if (status === 'izin') { badgeColor = 'bg-yellow-100 text-yellow-700'; label = 'Izin'; }
-        else if (status === 'sakit') { badgeColor = 'bg-yellow-100 text-yellow-700'; label = 'Sakit'; }
-        else if (status === 'alfa' || status === 'alpha') { badgeColor = 'bg-red-100 text-red-700'; label = 'Alfa'; }
-        else if (status === 'pending') { badgeColor = 'bg-orange-100 text-orange-700'; label = 'Pending'; }
-        else if (status === 'belum_absen') { badgeColor = 'bg-gray-100 text-gray-500'; label = 'Belum Absen'; }
+        if (status === 'hadir') {
+          badgeColor = 'bg-green-100 text-green-700'; label = 'Hadir';
+        } else if (status === 'terlambat') {
+          badgeColor = 'bg-yellow-100 text-yellow-700'; label = 'Terlambat';
+        } else if (status === 'izin') {
+          badgeColor = 'bg-yellow-100 text-yellow-700'; label = 'Izin';
+        } else if (status === 'sakit') {
+          badgeColor = 'bg-yellow-100 text-yellow-700'; label = 'Sakit';
+        } else if (status === 'alfa' || status === 'alpha') {
+          badgeColor = 'bg-red-100 text-red-700'; label = 'Alfa';
+        } else if (status === 'pending') {
+          badgeColor = 'bg-orange-100 text-orange-700'; label = 'Pending';
+        } else if (status === 'belum_absen') {
+          badgeColor = 'bg-gray-100 text-gray-500'; label = 'Belum Absen';
+        }
 
+        // Tombol hanya untuk Pending yang memiliki sesi_id valid.
+        // Sesi_id diperlukan backend untuk menentukan absensi mapel yang dikoreksi.
         const koreksiBtn = status === 'pending' && item.sesi_id
-        ? `
-          <button
-            onclick="openKoreksiMapelModal(
-              '${escapeJsStr(item.sesi_id)}',
-              '${escapeJsStr(s.user_id)}',
-              '${escapeJsStr(s.nama)}'
-            )"
-            class="text-[10px] bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded font-semibold">
-            Koreksi
-          </button>
-        `
-        : '';
-        
+          ? `<button type="button"
+                onclick="openKoreksiMapelModal('${escapeJsStr(item.sesi_id)}','${escapeJsStr(s.user_id)}','${escapeJsStr(s.nama)}')"
+                class="text-[10px] bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded font-semibold whitespace-nowrap">
+                Koreksi
+              </button>`
+          : '';
+
         return `
           <div class="flex justify-between items-center bg-gray-50 p-2 rounded border border-gray-100 gap-2">
-            <div>
-              <div class="text-sm font-semibold text-gray-800">${s.nama}</div>
-              <div class="text-[10px] text-gray-500">NISN: ${s.nisn}</div>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-gray-800 truncate">${s.nama || '-'}</div>
+              <div class="text-[10px] text-gray-500">NISN: ${s.nisn || '-'}</div>
             </div>
-            <span class="px-2 py-1 text-[10px] font-bold uppercase rounded ${badgeColor}">${label}</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="px-2 py-1 text-[10px] font-bold uppercase rounded whitespace-nowrap ${badgeColor}">${label}</span>
+              ${koreksiBtn}
+            </div>
           </div>
         `;
       }).join('');
     }
 
-    
-let koreksiMapelSesiId = null;
-let koreksiMapelUserId = null;
+    // ==========================================
+    // KOREKSI ABSENSI KELAS DIAJAR (MAPEL)
+    // ==========================================
+    function openKoreksiMapelModal(sesiId, userId, nama) {
+      if (!sesiId || !userId) {
+        alert('Data sesi atau siswa tidak lengkap.');
+        return;
+      }
 
-function openKoreksiMapelModal(sesiId, userId, nama) {
-  koreksiMapelSesiId = sesiId;
-  koreksiMapelUserId = userId;
-
-  document.getElementById('koreksiMapelNama').textContent = nama;
-  document.getElementById('koreksiMapelStatus').value = 'hadir';
-  document.getElementById('koreksiMapelAlasan').value = '';
-
-  document.getElementById('koreksiMapelModal')
-    .classList.remove('hidden');
-}
-
-function closeKoreksiMapelModal() {
-  document.getElementById('koreksiMapelModal')
-    .classList.add('hidden');
-
-  koreksiMapelSesiId = null;
-  koreksiMapelUserId = null;
-}
-
-async function submitKoreksiMapel() {
-  const btn = document.getElementById('btnSimpanKoreksiMapel');
-
-  const status_baru = document.getElementById(
-    'koreksiMapelStatus'
-  ).value;
-
-  const alasan = document.getElementById(
-    'koreksiMapelAlasan'
-  ).value.trim();
-
-  if (!alasan) {
-    alert('Alasan koreksi wajib diisi.');
-    return;
-  }
-
-  if (!koreksiMapelSesiId || !koreksiMapelUserId) {
-    alert('Data sesi atau siswa tidak ditemukan.');
-    return;
-  }
-
-  btn.disabled = true;
-  btn.textContent = 'Menyimpan...';
-
-  try {
-    const res = await API.post('koreksiStatusMapel', {
-      token: Auth.getToken(),
-      sesi_id: koreksiMapelSesiId,
-      user_id: koreksiMapelUserId,
-      status_baru: status_baru,
-      alasan: alasan
-    });
-
-    if (!res.success) {
-      alert('Gagal: ' + res.message);
-      return;
+      koreksiMapelSesiId = sesiId;
+      koreksiMapelUserId = userId;
+      document.getElementById('koreksiMapelNama').textContent = nama || '-';
+      document.getElementById('koreksiMapelStatus').value = 'hadir';
+      document.getElementById('koreksiMapelAlasan').value = '';
+      document.getElementById('koreksiMapelModal').classList.remove('hidden');
     }
 
-    closeKoreksiMapelModal();
+    function closeKoreksiMapelModal() {
+      document.getElementById('koreksiMapelModal').classList.add('hidden');
+      koreksiMapelSesiId = null;
+      koreksiMapelUserId = null;
+    }
 
-    await Swal.fire({
-      icon: 'success',
-      title: 'Koreksi Berhasil',
-      text: res.message || 'Status absensi berhasil diperbarui.',
-      confirmButtonColor: '#2563eb'
-    });
+    async function submitKoreksiMapel() {
+      const btn = document.getElementById('btnSimpanKoreksiMapel');
+      const status_baru = document.getElementById('koreksiMapelStatus').value;
+      const alasan = document.getElementById('koreksiMapelAlasan').value.trim();
 
-    await loadKelasDiajar();
+      if (!alasan) {
+        alert('Alasan koreksi wajib diisi.');
+        return;
+      }
+      if (!koreksiMapelSesiId || !koreksiMapelUserId) {
+        alert('Data sesi atau siswa tidak ditemukan.');
+        return;
+      }
 
-  } catch (err) {
-    console.error(err);
-    alert('Terjadi kesalahan: ' + err.message);
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
 
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Simpan';
-  }
-}
+      try {
+        const res = await API.post('koreksiStatusMapel', {
+          token: Auth.getToken(),
+          sesi_id: koreksiMapelSesiId,
+          user_id: koreksiMapelUserId,
+          status_baru: status_baru,
+          alasan: alasan
+        });
 
+        if (!res || !res.success) {
+          alert('Gagal menyimpan koreksi: ' + ((res && res.message) || 'Respons server tidak valid.'));
+          return;
+        }
+
+        closeKoreksiMapelModal();
+        if (window.Swal) {
+          await Swal.fire({
+            icon: 'success',
+            title: 'Koreksi Berhasil',
+            text: res.message || 'Status absensi berhasil diperbarui.',
+            confirmButtonColor: '#2563eb'
+          });
+        } else {
+          alert(res.message || 'Status absensi berhasil diperbarui.');
+        }
+
+        await loadKelasDiajar();
+      } catch (err) {
+        console.error('Gagal koreksi absensi mapel:', err);
+        alert('Terjadi kesalahan saat menyimpan koreksi: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan';
+      }
+    }
 
     // ==========================================
     // IZIN (SISWA)
@@ -1312,15 +1247,9 @@ async function submitKoreksiMapel() {
               <div class="text-[10px] text-gray-500">NISN: ${s.nisn}</div>
             </div>
             <div class="flex items-center gap-2">
-              <span class="px-2 py-1 text-[10px] font-bold uppercase rounded ${badgeColor}">
-                ${label}
-              </span>
+              <span class="px-2 py-1 text-[10px] font-bold uppercase rounded ${badgeColor}">${label}</span>
               ${koreksiBtn}
             </div>
-            // <div class="flex items-center gap-2">
-            //   <span class="px-2 py-1 text-[10px] font-bold uppercase rounded ${badgeColor}">${label}</span>
-            //   ${koreksiBtn}
-            // </div>
           </div>
         `;
       }).join('');
