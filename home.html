@@ -78,27 +78,58 @@
           e.stopImmediatePropagation();
           e.stopPropagation();
 
-          let pending = Number(window.totalPendingKelasDiajar || 0);
-
-          // Coba refresh dari server untuk angka terbaru
-          try {
-            if (typeof API !== 'undefined' && API && typeof API.post === 'function' &&
-                typeof Auth !== 'undefined' && Auth && typeof Auth.getToken === 'function') {
-              const token = Auth.getToken();
-              if (token) {
-                const res = await API.post('getRekapKelasDiajar', { token });
-                if (res && res.success && res.data) {
-                  const list = res.data.jadwal || [];
-                  const fromRoot = Number(res.data.totalPending || 0);
-                  const fromItems = list.reduce((s, it) => s + (Number(it.pendingCount) || 0), 0);
-                  pending = Math.max(fromRoot, fromItems, pending);
-                  window.totalPendingKelasDiajar = pending;
-                }
+          
+        let pending = Number(window.totalPendingKelasDiajar || 0);
+        
+        // Refresh dan hitung ulang jumlah siswa PENDING dari server
+        try {
+          if (
+            typeof API !== 'undefined' &&
+            API &&
+            typeof API.post === 'function' &&
+            typeof Auth !== 'undefined' &&
+            Auth &&
+            typeof Auth.getToken === 'function'
+          ) {
+            const token = Auth.getToken();
+        
+            if (token) {
+              const res = await API.post('getRekapKelasDiajar', { token });
+        
+              if (res && res.success && res.data) {
+                const list = res.data.jadwal || [];
+        
+                // Hitung PENDING berdasarkan detail siswa
+                const fromDetails = list.reduce((total, item) => {
+                  const detail = item.detail || [];
+        
+                  const jumlahPending = detail.filter(s =>
+                    String(s.status || '').trim().toLowerCase() === 'pending'
+                  ).length;
+        
+                  // Gunakan angka terbesar agar tidak menghitung ganda
+                  const jumlahItem = Math.max(
+                    Number(item.pendingCount) || 0,
+                    jumlahPending
+                  );
+        
+                  return total + jumlahItem;
+                }, 0);
+        
+                const fromRoot = Number(res.data.totalPending) || 0;
+        
+                // Ambil jumlah terbesar dari sumber data server
+                pending = Math.max(fromRoot, fromDetails);
+        
+                // Perbarui nilai global
+                window.totalPendingKelasDiajar = pending;
               }
             }
-          } catch (err) {
-            console.warn('Gagal cek pending saat logout:', err);
           }
+        } catch (err) {
+          console.warn('Gagal cek pending saat logout:', err);
+        }
+
 
           if (pending <= 0) {
             window.__bypassLogoutGuard = true;
