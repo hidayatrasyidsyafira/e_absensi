@@ -36,7 +36,8 @@
 
     <!-- Logout -->
     <div class="p-4 border-t border-gray-100">
-      <button onclick="Auth.logout()" class="w-full flex items-center justify-center gap-2 bg-red-50 hover:bg-red-100 text-red-600 font-semibold py-2.5 rounded-lg transition-colors text-sm">
+      <!-- <button onclick="Auth.logout()" class="w-full flex items-center justify-center gap-2 bg-red-50 hover:bg-red-100 text-red-600 font-semibold py-2.5 rounded-lg transition-colors text-sm"> -->
+        <button onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 bg-red-50 hover:bg-red-100 text-red-600 font-semibold py-2.5 rounded-lg transition-colors text-sm">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
         Keluar
       </button>
@@ -150,6 +151,84 @@
         overlay.classList.add('hidden');
       }
     }
+
+    // ============================================
+// LOGOUT DENGAN PEMERIKSAAN SISWA PENDING
+// ============================================
+async function handleLogout() {
+  const user = Auth.getUser();
+
+  // Akun selain guru langsung logout
+  if (!user || String(user.role).toLowerCase() !== 'guru') {
+    Auth.logout();
+    return;
+  }
+
+  let pending = 0;
+
+  try {
+    const iframe = document.getElementById('mainFrame');
+
+    if (iframe && iframe.contentWindow) {
+      pending = Number(
+        iframe.contentWindow.totalPendingKelasDiajar || 0
+      );
+    }
+  } catch (error) {
+    console.error('Gagal membaca jumlah pending:', error);
+  }
+
+  console.log('Jumlah siswa pending:', pending);
+
+  // Tidak ada pending, langsung logout
+  if (pending <= 0) {
+    Auth.logout();
+    return;
+  }
+
+  // Cari SweetAlert dari halaman utama atau iframe
+  const iframe = document.getElementById('mainFrame');
+
+  const swal = window.Swal ||
+    (iframe && iframe.contentWindow.Swal);
+
+  if (swal) {
+    const hasil = await swal.fire({
+      icon: 'warning',
+      title: 'Masih Ada Siswa Pending!',
+      html: `
+        Masih ada <b style="color:#ea580c">
+        ${pending} siswa</b> yang belum diproses
+        status absensinya.
+
+        <p style="margin-top:12px">
+          Apakah Anda yakin ingin keluar?
+        </p>
+      `,
+      showCancelButton: true,
+      confirmButtonText: 'Tetap Keluar',
+      cancelButtonText: 'Batal',
+      confirmButtonColor: '#dc2626',
+      cancelButtonColor: '#6b7280',
+      reverseButtons: true,
+      allowOutsideClick: false
+    });
+
+    if (hasil.isConfirmed) {
+      Auth.logout();
+    }
+
+  } else {
+    const yakin = confirm(
+      `Masih ada ${pending} siswa berstatus PENDING.\n\nApakah Anda yakin ingin keluar?`
+    );
+
+    if (yakin) {
+      Auth.logout();
+    }
+  }
+}
+    
   </script>
 </body>
 </html>
