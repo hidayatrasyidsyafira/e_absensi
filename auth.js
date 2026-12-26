@@ -47,104 +47,104 @@ const Auth = {
     return true;
   },
 
-//     logout() {
-//     this.clearSession();
-//     // Jika di dalam iframe, arahkan jendela utama (top) ke index.html
-//     if (window.top !== window.self) {
-//       window.top.location.href = 'index.html';
-//     } else {
-//       window.location.href = 'index.html';
-//     }
-//   }
-// };
+    logout() {
+    this.clearSession();
+    // Jika di dalam iframe, arahkan jendela utama (top) ke index.html
+    if (window.top !== window.self) {
+      window.top.location.href = 'index.html';
+    } else {
+      window.location.href = 'index.html';
+    }
+  }
+};
 
   
-async logout() {
-  const user = this.getUser();
+// async logout() {
+//   const user = this.getUser();
 
-  // Khusus akun guru, periksa status siswa pending
-  if (user && String(user.role || '').toLowerCase() === 'guru') {
-    let pending = 0;
+//   // Khusus akun guru, periksa status siswa pending
+//   if (user && String(user.role || '').toLowerCase() === 'guru') {
+//     let pending = 0;
 
-    try {
-      const token = this.getToken();
+//     try {
+//       const token = this.getToken();
 
-      if (token) {
-        const res = await API.post('getRekapKelasDiajar', { token });
+//       if (token) {
+//         const res = await API.post('getRekapKelasDiajar', { token });
 
-        if (res && res.success && res.data) {
-          const jadwal = res.data.jadwal || [];
+//         if (res && res.success && res.data) {
+//           const jadwal = res.data.jadwal || [];
 
-          // Hitung langsung dari detail status siswa
-          pending = jadwal.reduce((total, item) => {
-            const detail = item.detail || [];
+//           // Hitung langsung dari detail status siswa
+//           pending = jadwal.reduce((total, item) => {
+//             const detail = item.detail || [];
 
-            const jumlahDetail = detail.filter(s =>
-              String(s.status || '').trim().toLowerCase() === 'pending'
-            ).length;
+//             const jumlahDetail = detail.filter(s =>
+//               String(s.status || '').trim().toLowerCase() === 'pending'
+//             ).length;
 
-            return total + Math.max(
-              jumlahDetail,
-              Number(item.pendingCount) || 0
-            );
-          }, 0);
+//             return total + Math.max(
+//               jumlahDetail,
+//               Number(item.pendingCount) || 0
+//             );
+//           }, 0);
 
-          // Gunakan total dari server jika lebih besar
-          pending = Math.max(
-            pending,
-            Number(res.data.totalPending) || 0
-          );
-        }
-      }
-    } catch (err) {
-      console.error('Gagal memeriksa siswa pending:', err);
+//           // Gunakan total dari server jika lebih besar
+//           pending = Math.max(
+//             pending,
+//             Number(res.data.totalPending) || 0
+//           );
+//         }
+//       }
+//     } catch (err) {
+//       console.error('Gagal memeriksa siswa pending:', err);
 
-      alert('Gagal memeriksa status absensi. Silakan coba keluar kembali.');
-      return;
-    }
+//       alert('Gagal memeriksa status absensi. Silakan coba keluar kembali.');
+//       return;
+//     }
 
-    // Tampilkan SweetAlert jika masih ada siswa pending
-    if (pending > 0) {
-      if (typeof Swal === 'undefined') {
-        alert(`Masih ada ${pending} siswa berstatus PENDING.`);
-        return;
-      }
+//     // Tampilkan SweetAlert jika masih ada siswa pending
+//     if (pending > 0) {
+//       if (typeof Swal === 'undefined') {
+//         alert(`Masih ada ${pending} siswa berstatus PENDING.`);
+//         return;
+//       }
 
-      const konfirmasi = await Swal.fire({
-        icon: 'warning',
-        title: 'Masih Ada Siswa Pending!',
-        html: `
-          <div style="font-size:14px; line-height:1.7;">
-            Masih ada
-            <b style="color:#ea580c;">${pending} siswa</b>
-            yang belum diproses status absensinya.
+//       const konfirmasi = await Swal.fire({
+//         icon: 'warning',
+//         title: 'Masih Ada Siswa Pending!',
+//         html: `
+//           <div style="font-size:14px; line-height:1.7;">
+//             Masih ada
+//             <b style="color:#ea580c;">${pending} siswa</b>
+//             yang belum diproses status absensinya.
 
-            <p style="margin-top:10px;">
-              Apakah Anda yakin ingin keluar dari aplikasi?
-            </p>
-          </div>
-        `,
-        showCancelButton: true,
-        confirmButtonText: 'Tetap Keluar',
-        cancelButtonText: 'Batal',
-        confirmButtonColor: '#dc2626',
-        cancelButtonColor: '#6b7280',
-        reverseButtons: true
-      });
+//             <p style="margin-top:10px;">
+//               Apakah Anda yakin ingin keluar dari aplikasi?
+//             </p>
+//           </div>
+//         `,
+//         showCancelButton: true,
+//         confirmButtonText: 'Tetap Keluar',
+//         cancelButtonText: 'Batal',
+//         confirmButtonColor: '#dc2626',
+//         cancelButtonColor: '#6b7280',
+//         reverseButtons: true
+//       });
 
-      if (!konfirmasi.isConfirmed) {
-        return;
-      }
-    }
-  }
+//       if (!konfirmasi.isConfirmed) {
+//         return;
+//       }
+//     }
+//   }
 
-  // Hapus sesi setelah pemeriksaan selesai
-  this.clearSession();
+//   // Hapus sesi setelah pemeriksaan selesai
+//   this.clearSession();
 
-  if (window.top !== window.self) {
-    window.top.location.href = 'index.html';
-  } else {
-    window.location.href = 'index.html';
-  }
-}
+//   if (window.top !== window.self) {
+//     window.top.location.href = 'index.html';
+//   } else {
+//     window.location.href = 'index.html';
+//   }
+// }
 
