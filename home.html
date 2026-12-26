@@ -54,6 +54,31 @@
           Siswa Belum Absen Gerbang Hari Ini
         </h3>
       </div>
+
+      <!-- Kartu Finalisasi Harian -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 m-2">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <div class="font-bold text-gray-800 text-sm">Finalisasi Harian</div>
+            <div class="text-xs text-gray-500" id="finalisasiInfo">Memuat status…</div>
+          </div>
+          <div id="finalisasiBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded bg-gray-100 text-gray-600">
+            -
+          </div>
+        </div>
+      
+        <div class="flex gap-2">
+          <button id="btnFinalisasiHarian"
+            class="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold py-2 px-3 rounded-xl transition disabled:opacity-50 disabled:cursor-not-allowed">
+            Finalisasi Harian
+          </button>
+          <button id="btnHapusFinalisasi"
+            class="flex-1 bg-red-50 hover:bg-red-100 text-red-700 text-sm font-bold py-2 px-3 rounded-xl border border-red-200 transition hidden disabled:opacity-50 disabled:cursor-not-allowed">
+            Hapus Finalisasi
+          </button>
+        </div>
+      </div>
+            
       <div id="listAlphaGerbang" class="max-h-[400px] overflow-y-auto p-2 space-y-1"></div>
     </div>
   </div>
@@ -210,6 +235,123 @@
         return str;
       }
     }
+
+    // ============================================
+    // FINALISASI HARIAN (ADMIN)
+    // ============================================
+    
+    async function loadStatusFinalisasi() {
+      const badge = document.getElementById('finalisasiBadge');
+      const info  = document.getElementById('finalisasiInfo');
+      const btnFin  = document.getElementById('btnFinalisasiHarian');
+      const btnHap  = document.getElementById('btnHapusFinalisasi');
+      if (!badge || !info || !btnFin || !btnHap) return;
+    
+      const res = await API.post('getStatusFinalisasi', { token: Auth.getToken() });
+      if (!res.success) {
+        info.textContent = 'Gagal memuat status finalisasi.';
+        return;
+      }
+    
+      const { finalized, jumlah, tanggal } = res.data;
+    
+      if (finalized) {
+        badge.textContent = 'FINAL';
+        badge.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded bg-green-100 text-green-700';
+        info.textContent = `Tanggal ${tanggal} sudah difinalisasi (${jumlah} siswa).`;
+        btnFin.disabled = true;
+        btnFin.classList.add('hidden');
+        btnHap.classList.remove('hidden');
+      } else {
+        badge.textContent = 'BELUM FINAL';
+        badge.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded bg-yellow-100 text-yellow-700';
+        info.textContent = `Tanggal ${tanggal} belum difinalisasi. Klik tombol untuk memproses.`;
+        btnFin.disabled = false;
+        btnFin.classList.remove('hidden');
+        btnHap.classList.add('hidden');
+      }
+    }
+    
+    async function finalisasiHarianAdmin() {
+      const btn = document.getElementById('btnFinalisasiHarian');
+      if (!btn) return;
+    
+      if (!confirm('Finalisasi harian sekarang?\n\nSiswa tanpa scan gerbang akan ditandai ALFA otomatis. Tindakan ini bisa diulang dengan menghapus finalisasi dulu.')) return;
+    
+      btn.disabled = true;
+      btn.textContent = 'Memproses…';
+    
+      try {
+        const res = await API.post('finalisasiHarian', { token: Auth.getToken() });
+        if (!res.success) {
+          alert('Gagal finalisasi: ' + (res.message || 'Terjadi kesalahan'));
+          return;
+        }
+    
+        const d = res.data;
+        const s = d.summary || {};
+        alert(
+          `Finalisasi ${d.tanggal} selesai.\n\n` +
+          `Total siswa : ${d.total}\n` +
+          `Hadir       : ${s.hadir ?? 0}\n` +
+          `Terlambat   : ${s.terlambat ?? 0}\n` +
+          `Izin        : ${s.izin ?? 0}\n` +
+          `Sakit       : ${s.sakit ?? 0}\n` +
+          `Alfa        : ${s.alfa ?? 0}\n\n` +
+          `Auto-alpha gerbang : ${d.alphaGerbangAuto ?? 0}\n` +
+          `Auto-alpha mapel   : ${d.alphaMapelAuto ?? 0}`
+        );
+    
+        await loadStatusFinalisasi();
+        // Refresh rekap admin (list belum absen / alfa / izin)
+        if (typeof reloadRekapAdmin === 'function') reloadRekapAdmin();
+      } catch (e) {
+        alert('Error: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Finalisasi Harian';
+      }
+    }
+    
+    async function hapusFinalisasiAdmin() {
+      const btn = document.getElementById('btnHapusFinalisasi');
+      if (!btn) return;
+    
+      if (!confirm('Hapus finalisasi hari ini?\n\nSemua data Rekap_Harian untuk hari ini akan dihapus. Setelah itu Anda bisa finalisasi ulang.')) return;
+    
+      btn.disabled = true;
+      btn.textContent = 'Menghapus…';
+    
+      try {
+        // Ambil tanggal hari ini dari status finalisasi
+        const st = await API.post('getStatusFinalisasi', { token: Auth.getToken() });
+        const tanggal = st.success ? st.data.tanggal : null;
+        if (!tanggal) { alert('Tidak bisa menentukan tanggal.'); return; }
+    
+        const res = await API.post('hapusFinalisasi', { token: Auth.getToken(), tanggal });
+        if (!res.success) {
+          alert('Gagal hapus finalisasi: ' + (res.message || 'Terjadi kesalahan'));
+          return;
+        }
+    
+        alert(`Finalisasi ${tanggal} dihapus (${res.data.deleted} baris).`);
+        await loadStatusFinalisasi();
+        if (typeof reloadRekapAdmin === 'function') reloadRekapAdmin();
+      } catch (e) {
+        alert('Error: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Hapus Finalisasi';
+      }
+    }
+    
+    // Pasang listener saat DOM siap
+    document.addEventListener('DOMContentLoaded', () => {
+      const btnFin = document.getElementById('btnFinalisasiHarian');
+      const btnHap = document.getElementById('btnHapusFinalisasi');
+      if (btnFin) btnFin.addEventListener('click', finalisasiHarianAdmin);
+      if (btnHap) btnHap.addEventListener('click', hapusFinalisasiAdmin);
+    });
 
     window.addEventListener('DOMContentLoaded', async () => {
       const user = Auth.getUser();
