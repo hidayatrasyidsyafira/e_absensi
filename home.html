@@ -505,13 +505,11 @@
           confirmButtonColor: '#2563eb'
         });
 
-        // Refresh status finalisasi
-        await loadStatusFinalisasi();
-        
-        // Refresh seluruh data rekap admin
-        if (typeof reloadRekapAdmin === 'function') {
-          await reloadRekapAdmin();
-        }
+        // Refresh seluruh halaman home.html setelah finalisasi berhasil.
+        // Karena home.html berada di dalam iframe, yang dimuat ulang hanya iframe ini.
+        await new Promise(resolve => setTimeout(resolve, 300));
+        window.location.reload();
+        return;
 
       } catch (e) {
         await Swal.fire({
@@ -605,11 +603,11 @@
           confirmButtonColor: '#2563eb'
         });
 
-        await loadStatusFinalisasi();
-
-        if (typeof reloadRekapAdmin === 'function') {
-          reloadRekapAdmin();
-        }
+        // Refresh seluruh halaman home.html setelah finalisasi dihapus.
+        // Karena home.html berada di dalam iframe, yang dimuat ulang hanya iframe ini.
+        await new Promise(resolve => setTimeout(resolve, 300));
+        window.location.reload();
+        return;
 
       } catch (e) {
         await Swal.fire({
