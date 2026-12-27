@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Scanner Gerbang — Absensi QR</title>
   <script src="https://cdn.tailwindcss.com"></script>
-
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
     #reader video {
       border-radius: 1rem;
@@ -644,58 +644,98 @@
     // 9. PEMERIKSAAN AKSES DAN INISIALISASI
     // ============================================
 
+    
     window.addEventListener('DOMContentLoaded', async function () {
-
+    
       // Periksa status login
       if (!Auth.isLoggedIn()) {
-
-        alert('Silakan login terlebih dahulu.');
-
+    
+        await Swal.fire({
+          icon: 'warning',
+          title: 'Belum Login',
+          text: 'Silakan login terlebih dahulu untuk melanjutkan.',
+          confirmButtonText: 'OK',
+          confirmButtonColor: '#2563eb',
+          allowOutsideClick: false
+        });
+    
         window.location.replace('index.html');
-
         return;
       }
-
+    
       // Ambil data pengguna
       const user = Auth.getUser();
-
+    
       // Hanya Admin yang boleh mengakses Scanner Gerbang
       if (
         !user ||
         String(user.role || '').toLowerCase() !== 'admin'
       ) {
-
-        alert(
-          'Akses ditolak! Scanner Gerbang hanya dapat diakses oleh Admin.'
-        );
-
+    
+        await Swal.fire({
+          icon: 'error',
+          title: 'Akses Ditolak!',
+          text: 'Scanner Gerbang hanya dapat diakses oleh Admin.',
+          confirmButtonText: 'Kembali ke Dashboard',
+          confirmButtonColor: '#dc2626',
+          allowOutsideClick: false
+        });
+    
         window.location.replace('dashboard.html');
-
         return;
       }
-
+    
       // Periksa validitas token ke server
       try {
-
+    
         const valid = await Auth.validateToken();
-
+    
         if (!valid) {
-
-          alert('Sesi login telah berakhir. Silakan login kembali.');
-
+    
+          await Swal.fire({
+            icon: 'warning',
+            title: 'Sesi Berakhir',
+            text: 'Sesi login Anda telah berakhir. Silakan login kembali.',
+            confirmButtonText: 'Login Kembali',
+            confirmButtonColor: '#2563eb',
+            allowOutsideClick: false
+          });
+    
           window.location.replace('index.html');
-
           return;
         }
-
+    
       } catch (err) {
-
-        alert('Gagal memeriksa sesi login. Silakan coba kembali.');
-
+    
+        await Swal.fire({
+          icon: 'error',
+          title: 'Gagal Memeriksa Sesi',
+          text: 'Tidak dapat menghubungi server. Silakan coba kembali.',
+          confirmButtonText: 'OK',
+          confirmButtonColor: '#dc2626',
+          allowOutsideClick: false
+        });
+    
         window.location.replace('index.html');
-
         return;
       }
+    
+      // Scanner dijalankan setelah akses diizinkan
+      document.getElementById('headerTanggalScan').textContent =
+        new Date().toLocaleDateString('id-ID', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+    
+      initWaktu();
+      initCamera();
+      startSnapshotLoop();
+      initBarcodeListener();
+    
+    });
+
 
       // ==========================================
       // JALANKAN SCANNER SETELAH AKSES DIIZINKAN
