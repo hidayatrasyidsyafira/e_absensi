@@ -60,7 +60,10 @@
           const logoutEl = findLogoutEl(e.target);
           if (!logoutEl) return;
 
-          if (window.__bypassLogoutGuard) {
+          if (
+            window.__bypassLogoutGuard ||
+            (window.parent && window.parent.__forceLogout)
+          ) {
             window.__bypassLogoutGuard = false;
             return;
           }
