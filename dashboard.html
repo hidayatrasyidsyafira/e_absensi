@@ -10,11 +10,13 @@
 
   <!-- SIDEBAR -->
   <aside id="sidebar" class="bg-white w-64 h-full border-r border-gray-200 flex flex-col transition-transform duration-300 absolute md:relative z-20 -translate-x-full md:translate-x-0 shadow-lg md:shadow-none">
-    
+
     <!-- Brand -->
     <div class="p-5 border-b border-gray-100 flex items-center gap-3">
       <div class="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center">
-        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+        </svg>
       </div>
       <span class="font-bold text-gray-800 text-lg">Absensi QR</span>
     </div>
@@ -24,21 +26,23 @@
       <p class="text-sm font-bold text-gray-800 truncate" id="sidebarNama">Memuat...</p>
       <p class="text-xs text-blue-600 font-semibold uppercase tracking-wider mb-2" id="sidebarRole">-</p>
       <a href="profil.html" class="text-xs text-gray-500 hover:text-blue-600 flex items-center gap-1 font-medium">
-        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+        </svg>
         Pengaturan Akun
       </a>
     </div>
 
     <!-- Menu -->
-    <div class="flex-1 overflow-y-auto p-3 space-y-1" id="menuContainer">
-      <!-- Menu akan di-render oleh JS -->
-    </div>
+    <div class="flex-1 overflow-y-auto p-3 space-y-1" id="menuContainer"></div>
 
     <!-- Logout -->
     <div class="p-4 border-t border-gray-100">
-      <!-- <button onclick="Auth.logout()" class="w-full flex items-center justify-center gap-2 bg-red-50 hover:bg-red-100 text-red-600 font-semibold py-2.5 rounded-lg transition-colors text-sm"> -->
-        <button onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 bg-red-50 hover:bg-red-100 text-red-600 font-semibold py-2.5 rounded-lg transition-colors text-sm">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+      <button onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 bg-red-50 hover:bg-red-100 text-red-600 font-semibold py-2.5 rounded-lg transition-colors text-sm">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+        </svg>
         Keluar
       </button>
     </div>
@@ -46,10 +50,13 @@
 
   <!-- MAIN CONTENT (IFRAME) -->
   <main class="flex-1 h-full flex flex-col relative w-full">
+
     <!-- Topbar Mobile -->
     <div class="md:hidden bg-white p-3 border-b border-gray-200 flex items-center justify-between z-10">
       <button onclick="toggleSidebar()" class="p-2 text-gray-600 bg-gray-100 rounded-lg">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
       </button>
       <span class="font-bold text-gray-800">Absensi QR</span>
       <div class="w-8"></div>
@@ -65,9 +72,13 @@
   <script src="config.js"></script>
   <script src="api.js"></script>
   <script src="auth.js"></script>
+
   <script>
-    // Cek Login
+    // ============================================
+    // CEK LOGIN
+    // ============================================
     const user = Auth.getUser();
+
     if (!Auth.isLoggedIn() || !user) {
       window.location.href = 'index.html';
     }
@@ -76,7 +87,9 @@
     document.getElementById('sidebarNama').textContent = user.nama;
     document.getElementById('sidebarRole').textContent = user.role;
 
-    // Render Menu Berdasarkan Role
+    // ============================================
+    // RENDER MENU BERDASARKAN ROLE
+    // ============================================
     const menus = {
       admin: [
         { name: 'Dashboard', icon: '🏠', url: 'home.html' },
@@ -85,18 +98,20 @@
         { name: 'Guru & Admin', icon: '👨‍🏫', url: 'users.html' },
         { name: 'Mata Pelajaran', icon: '📚', url: 'mapel.html' },
         { name: 'Jadwal Pelajaran', icon: '📅', url: 'jadwal.html' },
-        { name: 'Export Absensi', icon: '📊', url: 'export.html' }, // <-- TAMBAHKAN INI
+        { name: 'Export Absensi', icon: '📊', url: 'export.html' },
         { name: 'Pengaturan', icon: '⚙️', url: 'settings.html' }
       ],
+
       guru: [
         { name: 'Dashboard', icon: '🏠', url: 'home.html' },
         { name: 'Mulai Sesi Mapel', icon: '📖', url: 'sesi.html' },
         { name: 'Export Absensi', icon: '📊', url: 'export.html' }
       ],
-       siswa: [
-          { name: 'Dashboard', icon: '🏠', url: 'home.html' },
-          { name: 'Absen Mandiri', icon: '📷', url: 'absen-siswa.html' } // <-- TAMBAHKAN BARIS INI
-        ]
+
+      siswa: [
+        { name: 'Dashboard', icon: '🏠', url: 'home.html' },
+        { name: 'Absen Mandiri', icon: '📷', url: 'absen-siswa.html' }
+      ]
     };
 
     const menuContainer = document.getElementById('menuContainer');
@@ -104,44 +119,54 @@
 
     listMenu.forEach((menu, index) => {
       const btn = document.createElement('button');
-      btn.className = `w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-sm font-medium text-gray-600 hover:bg-gray-100`;
+
+      btn.className = 'w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-sm font-medium text-gray-600 hover:bg-gray-100';
       btn.innerHTML = `<span class="text-lg">${menu.icon}</span> ${menu.name}`;
+
       btn.onclick = () => changePage(menu.url, btn);
-      
+
       menuContainer.appendChild(btn);
 
-      // Set active state untuk menu pertama (Dashboard)
       if (index === 0) {
         btn.classList.add('bg-blue-50', 'text-blue-600', 'font-bold');
       }
     });
 
-    // Fungsi Ganti Halaman
+    // ============================================
+    // FUNGSI GANTI HALAMAN
+    // ============================================
     function changePage(url, btn) {
       const currentSrc = document.getElementById('mainFrame').src;
-      
-      // Jika sedang di sesi.html dan mau pindah, beri peringatan
+
       if (currentSrc.includes('sesi.html') && !url.includes('sesi.html')) {
-        const ok = confirm('Anda sedang membuka sesi mengajar. Jika Anda pindah, sesi tetap AKTIF di server dan akan tertutup otomatis saat jam pelajaran berakhir. Yakin ingin pindah?');
+        const ok = confirm(
+          'Anda sedang membuka sesi mengajar. Jika Anda pindah, sesi tetap AKTIF di server dan akan tertutup otomatis saat jam pelajaran berakhir. Yakin ingin pindah?'
+        );
+
         if (!ok) return;
       }
 
       document.getElementById('mainFrame').src = url;
-      
+
       const buttons = menuContainer.querySelectorAll('button');
-      buttons.forEach(b => b.className = 'w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-sm font-medium text-gray-600 hover:bg-gray-100');
-      
+
+      buttons.forEach(b => {
+        b.className = 'w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-sm font-medium text-gray-600 hover:bg-gray-100';
+      });
+
       btn.classList.remove('text-gray-600', 'hover:bg-gray-100');
       btn.classList.add('bg-blue-50', 'text-blue-600', 'font-bold');
-      
+
       if (window.innerWidth < 768) toggleSidebar();
     }
 
-    // Toggle Sidebar Mobile
+    // ============================================
+    // TOGGLE SIDEBAR MOBILE
+    // ============================================
     function toggleSidebar() {
       const sidebar = document.getElementById('sidebar');
       const overlay = document.getElementById('overlay');
-      
+
       if (sidebar.classList.contains('-translate-x-full')) {
         sidebar.classList.remove('-translate-x-full');
         overlay.classList.remove('hidden');
@@ -152,95 +177,125 @@
     }
 
     // ============================================
-// LOGOUT DENGAN PEMERIKSAAN SISWA PENDING
-// ============================================
-async function handleLogout() {
-  const user = Auth.getUser();
+    // LOGOUT DENGAN PEMERIKSAAN SISWA PENDING
+    // ============================================
+    let logoutSedangDiproses = false;
 
-  // Akun selain guru langsung logout
-  if (!user || String(user.role).toLowerCase() !== 'guru') {
-    Auth.logout();
-    return;
-  }
+    async function handleLogout() {
 
-  let pending = 0;
+      if (logoutSedangDiproses) return;
 
-  try {
-    const iframe = document.getElementById('mainFrame');
+      logoutSedangDiproses = true;
 
-    if (iframe && iframe.contentWindow) {
-      pending = Number(
-        iframe.contentWindow.totalPendingKelasDiajar || 0
-      );
-    }
-  } catch (error) {
-    console.error('Gagal membaca jumlah pending:', error);
-  }
-
-  console.log('Jumlah siswa pending:', pending);
-
-  // Tidak ada pending, langsung logout
-  if (pending <= 0) {
-    Auth.logout();
-    return;
-  }
-
-  // Cari SweetAlert dari halaman utama atau iframe
-  const iframe = document.getElementById('mainFrame');
-
-  const swal = window.Swal ||
-    (iframe && iframe.contentWindow.Swal);
-
-  if (swal) {
-    const hasil = await swal.fire({
-      icon: 'warning',
-      title: 'Masih Ada Siswa Pending!',
-      html: `
-        Masih ada <b style="color:#ea580c">
-        ${pending} siswa</b> yang belum diproses
-        status absensinya.
-
-        <p style="margin-top:12px">
-          Apakah Anda yakin ingin keluar?
-        </p>
-      `,
-      showCancelButton: true,
-      confirmButtonText: 'Tetap Keluar',
-      cancelButtonText: 'Batal',
-      confirmButtonColor: '#dc2626',
-      cancelButtonColor: '#6b7280',
-      reverseButtons: true,
-      allowOutsideClick: false
-    });
-
-    if (hasil.isConfirmed) {
-      // Beri tahu iframe agar tidak menampilkan konfirmasi kedua
-      const iframe = document.getElementById('mainFrame');
-    
       try {
-        if (iframe && iframe.contentWindow) {
-          iframe.contentWindow.__bypassLogoutGuard = true;
+        const userLogout = Auth.getUser();
+
+        // Akun selain guru langsung logout
+        if (!userLogout ||
+            String(userLogout.role || '').toLowerCase() !== 'guru') {
+          Auth.logout();
+          return;
         }
-    
-        window.__forceLogout = true;
+
+        // Ambil data pending langsung dari server
+        const token = Auth.getToken();
+
+        const res = await API.post('getRekapKelasDiajar', {
+          token: token
+        });
+
+        // Jika gagal memeriksa, jangan langsung logout
+        if (!res || !res.success || !res.data) {
+          alert('Gagal memeriksa status absensi siswa. Silakan coba kembali.');
+          logoutSedangDiproses = false;
+          return;
+        }
+
+        const jadwal = res.data.jadwal || [];
+
+        const totalDariServer = Number(res.data.totalPending || 0);
+
+        const totalDariJadwal = jadwal.reduce((total, item) => {
+          return total + (Number(item.pendingCount) || 0);
+        }, 0);
+
+        const pending = Math.max(
+          totalDariServer,
+          totalDariJadwal
+        );
+
+        console.log('Jumlah siswa pending:', pending);
+
+        // Jika tidak ada pending, langsung logout
+        if (pending <= 0) {
+          Auth.logout();
+          return;
+        }
+
+        // Ambil SweetAlert dari iframe home.html
+        const iframe = document.getElementById('mainFrame');
+
+        let swal = null;
+
+        try {
+          swal = window.Swal ||
+            (iframe && iframe.contentWindow && iframe.contentWindow.Swal);
+        } catch (e) {
+          swal = null;
+        }
+
+        let yakin = false;
+
+        if (swal) {
+          const hasil = await swal.fire({
+            icon: 'warning',
+            title: 'Masih Ada Siswa Pending!',
+            html: `
+              Masih ada <b style="color:#ea580c">
+              ${pending} siswa</b> yang belum diproses
+              status absensinya.
+
+              <p style="margin-top:12px">
+                Apakah Anda yakin ingin keluar?
+              </p>
+            `,
+            showCancelButton: true,
+            confirmButtonText: 'Tetap Keluar',
+            cancelButtonText: 'Batal',
+            confirmButtonColor: '#dc2626',
+            cancelButtonColor: '#6b7280',
+            reverseButtons: true,
+            allowOutsideClick: false
+          });
+
+          yakin = hasil.isConfirmed;
+
+        } else {
+          yakin = confirm(
+            `Masih ada ${pending} siswa berstatus PENDING.\n\n` +
+            'Apakah Anda yakin ingin keluar?'
+          );
+        }
+
+        // Jika pengguna memilih Batal
+        if (!yakin) {
+          logoutSedangDiproses = false;
+          return;
+        }
+
+        // Jika pengguna memilih Tetap Keluar
+        Auth.logout();
+
       } catch (error) {
-        console.warn('Gagal mengatur bypass logout:', error);
+        console.error('Kesalahan saat logout:', error);
+
+        alert(
+          'Terjadi kesalahan saat memeriksa absensi. Silakan coba kembali.'
+        );
+
+        logoutSedangDiproses = false;
       }
-    
-      Auth.logout();
     }
-
-  } else {
-    const yakin = confirm(
-      `Masih ada ${pending} siswa berstatus PENDING.\n\nApakah Anda yakin ingin keluar?`
-    );
-
-    if (yakin) {
-      Auth.logout();
-    }
-  }
-}
-    
   </script>
 </body>
 </html>
