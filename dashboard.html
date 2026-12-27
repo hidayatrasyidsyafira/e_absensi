@@ -176,126 +176,404 @@
       }
     }
 
-    // ============================================
-    // LOGOUT DENGAN PEMERIKSAAN SISWA PENDING
-    // ============================================
-    let logoutSedangDiproses = false;
+    
+// ============================================
+// LOGOUT DAN KOREKSI MASSAL SISWA PENDING
+// ============================================
 
-    async function handleLogout() {
+let logoutSedangDiproses = false;
 
-      if (logoutSedangDiproses) return;
+async function handleLogout() {
+  if (logoutSedangDiproses) return;
 
-      logoutSedangDiproses = true;
+  logoutSedangDiproses = true;
 
-      try {
-        const userLogout = Auth.getUser();
+  try {
+    const user = Auth.getUser();
 
-        // Akun selain guru langsung logout
-        if (!userLogout ||
-            String(userLogout.role || '').toLowerCase() !== 'guru') {
-          Auth.logout();
-          return;
-        }
+    // Akun selain guru langsung logout
+    if (!user || String(user.role || '').toLowerCase() !== 'guru') {
+      Auth.logout();
+      return;
+    }
 
-        // Ambil data pending langsung dari server
-        const token = Auth.getToken();
+    const token = Auth.getToken();
 
-        const res = await API.post('getRekapKelasDiajar', {
-          token: token
+    const res = await API.post('getRekapKelasDiajar', {
+      token: token
+    });
+
+    if (!res || !res.success || !res.data) {
+      alert('Gagal memeriksa status absensi siswa. Silakan coba kembali.');
+      logoutSedangDiproses = false;
+      return;
+    }
+
+    const jadwal = res.data.jadwal || [];
+    const totalPending = Number(res.data.totalPending || 0);
+
+    const swal = window.Swal ||
+      (document.getElementById('mainFrame')?.contentWindow?.Swal);
+
+    if (totalPending <= 0) {
+      Auth.logout();
+      return;
+    }
+
+    if (!swal) {
+      const yakin = confirm(
+        `Masih ada ${totalPending} siswa pending.\nApakah Anda yakin ingin keluar?`
+      );
+
+      if (yakin) Auth.logout();
+      else logoutSedangDiproses = false;
+
+      return;
+    }
+
+    const hasil = await swal.fire({
+      icon: 'warning',
+      title: 'Masih Ada Siswa Pending!',
+      html: `
+        Masih ada <b style="color:#ea580c">${totalPending} siswa</b>
+        yang belum diproses status absensinya.
+
+        <p style="margin-top:12px">
+          Apakah Anda yakin ingin keluar?
+        </p>
+      `,
+      showCancelButton: true,
+      showDenyButton: true,
+      confirmButtonText: 'Tetap Keluar',
+      denyButtonText: 'Koreksi Massal',
+      cancelButtonText: 'Batal',
+      confirmButtonColor: '#dc2626',
+      denyButtonColor: '#2563eb',
+      cancelButtonColor: '#6b7280',
+      reverseButtons: true,
+      allowOutsideClick: false
+    });
+
+    if (hasil.isConfirmed) {
+      Auth.logout();
+      return;
+    }
+
+    if (hasil.isDenied) {
+      await tampilkanKoreksiMassal(jadwal, swal);
+    }
+
+    logoutSedangDiproses = false;
+
+  } catch (error) {
+    console.error('Kesalahan saat logout:', error);
+    alert('Terjadi kesalahan saat memeriksa absensi. Silakan coba kembali.');
+    logoutSedangDiproses = false;
+  }
+}
+
+
+// ============================================
+// MODAL KOREKSI MASSAL
+// ============================================
+
+async function tampilkanKoreksiMassal(jadwal, swal) {
+
+  // Kumpulkan seluruh siswa yang masih pending
+  const daftarPending = [];
+
+  jadwal.forEach(item => {
+    const detail = item.detail || [];
+
+    detail.forEach(siswa => {
+      if (
+        String(siswa.status || '').toLowerCase() === 'pending'
+      ) {
+        daftarPending.push({
+          siswa: siswa,
+          jadwal: item
         });
+      }
+    });
+  });
 
-        // Jika gagal memeriksa, jangan langsung logout
-        if (!res || !res.success || !res.data) {
-          alert('Gagal memeriksa status absensi siswa. Silakan coba kembali.');
-          logoutSedangDiproses = false;
-          return;
-        }
+  if (daftarPending.length === 0) {
+    await swal.fire({
+      icon: 'info',
+      title: 'Data Pending Tidak Ditemukan',
+      text: 'Silakan muat ulang halaman dan periksa kembali.'
+    });
+    return;
+  }
 
-        const jadwal = res.data.jadwal || [];
+  const escapeHTML = value => String(value ?? '').replace(
+    /[&<>"']/g,
+    char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]
+  );
 
-        const totalDariServer = Number(res.data.totalPending || 0);
+  const barisTabel = daftarPending.map((data, index) => {
+    const siswa = data.siswa;
+    const item = data.jadwal;
 
-        const totalDariJadwal = jadwal.reduce((total, item) => {
-          return total + (Number(item.pendingCount) || 0);
-        }, 0);
+    return `
+      <tr>
+        <td class="px-2 py-3 text-center">
+          <input
+            type="checkbox"
+            class="pilih-siswa-pending w-4 h-4"
+            data-index="${index}"
+            checked
+          >
+        </td>
 
-        const pending = Math.max(
-          totalDariServer,
-          totalDariJadwal
+        <td class="px-2 py-3 text-left">
+          <div class="font-semibold text-gray-800">
+            ${escapeHTML(siswa.nama)}
+          </div>
+          <div class="text-xs text-gray-500">
+            NISN: ${escapeHTML(siswa.nisn || '-')}
+          </div>
+        </td>
+
+        <td class="px-2 py-3 text-center text-xs">
+          ${escapeHTML(item.kelas || '-')}
+        </td>
+
+        <td class="px-2 py-3">
+          <select
+            class="status-siswa-pending w-full border rounded-lg p-2 text-sm"
+            data-index="${index}"
+          >
+            <option value="hadir">Hadir</option>
+            <option value="izin">Izin</option>
+            <option value="sakit">Sakit</option>
+            <option value="alfa">Alfa</option>
+          </select>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  const html = `
+    <div class="text-left">
+
+      <div class="mb-3 text-sm text-gray-600">
+        Pilih siswa yang ingin dikoreksi, kemudian tentukan
+        status masing-masing siswa.
+      </div>
+
+      <div class="mb-3 flex items-center justify-between">
+        <label class="flex items-center gap-2 text-sm font-semibold">
+          <input
+            type="checkbox"
+            id="pilihSemuaPending"
+            checked
+            class="w-4 h-4"
+          >
+          Pilih Semua
+        </label>
+
+        <span class="text-sm text-blue-600 font-semibold">
+          ${daftarPending.length} siswa
+        </span>
+      </div>
+
+      <div class="overflow-x-auto border rounded-lg"
+           style="max-height:350px; overflow-y:auto">
+
+        <table class="w-full text-sm border-collapse">
+
+          <thead class="bg-gray-100 sticky top-0">
+            <tr>
+              <th class="p-2">Pilih</th>
+              <th class="p-2 text-left">Nama Siswa</th>
+              <th class="p-2">Kelas</th>
+              <th class="p-2">Status Baru</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${barisTabel}
+          </tbody>
+
+        </table>
+      </div>
+
+      <div class="mt-3">
+        <label class="block text-sm font-semibold mb-1">
+          Keterangan Koreksi
+        </label>
+
+        <input
+          id="alasanKoreksiMassal"
+          type="text"
+          class="w-full border rounded-lg p-2 text-sm"
+          placeholder="Contoh: Koreksi absensi oleh guru"
+          value="Koreksi absensi oleh guru"
+        >
+      </div>
+
+      <div class="mt-3 text-sm text-gray-500">
+        Siswa yang tidak dicentang tidak akan diproses.
+        Status dapat berbeda untuk setiap siswa.
+      </div>
+
+    </div>
+  `;
+
+  const hasil = await swal.fire({
+    title: 'Koreksi Massal Absensi',
+    html: html,
+    width: 850,
+    showCancelButton: true,
+    confirmButtonText: 'Simpan Koreksi',
+    cancelButtonText: 'Batal',
+    confirmButtonColor: '#2563eb',
+    cancelButtonColor: '#6b7280',
+    focusConfirm: false,
+    allowOutsideClick: false,
+
+    didOpen: () => {
+      const popup = swal.getPopup();
+
+      const pilihSemua = popup.querySelector('#pilihSemuaPending');
+      const checkboxSiswa = popup.querySelectorAll('.pilih-siswa-pending');
+
+      pilihSemua.addEventListener('change', function () {
+        checkboxSiswa.forEach(cb => {
+          cb.checked = this.checked;
+        });
+      });
+
+      checkboxSiswa.forEach(cb => {
+        cb.addEventListener('change', function () {
+          pilihSemua.checked = Array.from(checkboxSiswa)
+            .every(item => item.checked);
+        });
+      });
+    },
+
+    preConfirm: async () => {
+      const popup = swal.getPopup();
+
+      const checkboxTerpilih = Array.from(
+        popup.querySelectorAll('.pilih-siswa-pending:checked')
+      );
+
+      if (checkboxTerpilih.length === 0) {
+        swal.showValidationMessage(
+          'Pilih minimal satu siswa untuk dikoreksi.'
+        );
+        return false;
+      }
+
+      const alasan =
+        popup.querySelector('#alasanKoreksiMassal').value.trim() ||
+        'Koreksi absensi oleh guru';
+
+      const token = Auth.getToken();
+
+      const daftarKoreksi = checkboxTerpilih.map(cb => {
+        const index = Number(cb.dataset.index);
+        const data = daftarPending[index];
+
+        const pilihanStatus = popup.querySelector(
+          `.status-siswa-pending[data-index="${index}"]`
         );
 
-        console.log('Jumlah siswa pending:', pending);
+        return {
+          data: data,
+          status: pilihanStatus.value
+        };
+      });
 
-        // Jika tidak ada pending, langsung logout
-        if (pending <= 0) {
-          Auth.logout();
-          return;
-        }
+      swal.showLoading();
 
-        // Ambil SweetAlert dari iframe home.html
-        const iframe = document.getElementById('mainFrame');
+      let berhasil = 0;
+      let gagal = [];
 
-        let swal = null;
+      // Proses setiap siswa satu per satu
+      for (const koreksi of daftarKoreksi) {
+        const siswa = koreksi.data.siswa;
+        const item = koreksi.data.jadwal;
 
         try {
-          swal = window.Swal ||
-            (iframe && iframe.contentWindow && iframe.contentWindow.Swal);
-        } catch (e) {
-          swal = null;
-        }
+          const payload = {
+            token: token,
+            sesi_id: item.sesi_id || '',
+            user_id: siswa.user_id,
+            status_baru: koreksi.status,
+            alasan: alasan,
 
-        let yakin = false;
+            jadwal_id: item.jadwal_id || item.id || '',
+            kelas: item.kelas || '',
+            mapel: item.mapel || item.mapel_nama || item.mapel_kode || '',
+            jam_ke: item.jam_ke || '',
+            jam_mulai: item.jam_mulai || '',
+            jam_selesai: item.jam_selesai || ''
+          };
 
-        if (swal) {
-          const hasil = await swal.fire({
-            icon: 'warning',
-            title: 'Masih Ada Siswa Pending!',
-            html: `
-              Masih ada <b style="color:#ea580c">
-              ${pending} siswa</b> yang belum diproses
-              status absensinya.
-
-              <p style="margin-top:12px">
-                Apakah Anda yakin ingin keluar?
-              </p>
-            `,
-            showCancelButton: true,
-            confirmButtonText: 'Tetap Keluar',
-            cancelButtonText: 'Batal',
-            confirmButtonColor: '#dc2626',
-            cancelButtonColor: '#6b7280',
-            reverseButtons: true,
-            allowOutsideClick: false
-          });
-
-          yakin = hasil.isConfirmed;
-
-        } else {
-          yakin = confirm(
-            `Masih ada ${pending} siswa berstatus PENDING.\n\n` +
-            'Apakah Anda yakin ingin keluar?'
+          const response = await API.post(
+            'koreksiStatusMapel',
+            payload
           );
+
+          if (response && response.success) {
+            berhasil++;
+          } else {
+            gagal.push(
+              `${siswa.nama}: ${response?.message || 'Gagal menyimpan'}`
+            );
+          }
+
+        } catch (error) {
+          console.error('Gagal koreksi:', siswa.nama, error);
+          gagal.push(`${siswa.nama}: Terjadi kesalahan`);
         }
-
-        // Jika pengguna memilih Batal
-        if (!yakin) {
-          logoutSedangDiproses = false;
-          return;
-        }
-
-        // Jika pengguna memilih Tetap Keluar
-        Auth.logout();
-
-      } catch (error) {
-        console.error('Kesalahan saat logout:', error);
-
-        alert(
-          'Terjadi kesalahan saat memeriksa absensi. Silakan coba kembali.'
-        );
-
-        logoutSedangDiproses = false;
       }
+
+      return {
+        berhasil: berhasil,
+        gagal: gagal,
+        total: daftarKoreksi.length
+      };
     }
+  });
+
+  if (hasil.isConfirmed && hasil.value) {
+    const data = hasil.value;
+
+    let pesan = `
+      Berhasil dikoreksi: <b>${data.berhasil} siswa</b>
+    `;
+
+    if (data.gagal.length > 0) {
+      pesan += `
+        <hr class="my-3">
+        <div class="text-left text-sm">
+          <b>Gagal dikoreksi:</b>
+          <ul class="list-disc ml-5 mt-2">
+            ${data.gagal.map(item => `<li>${escapeHTML(item)}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    await swal.fire({
+      icon: data.gagal.length === 0 ? 'success' : 'warning',
+      title: 'Hasil Koreksi Massal',
+      html: pesan,
+      confirmButtonText: 'OK'
+    });
+  }
+}
+
   </script>
 </body>
 </html>
