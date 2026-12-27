@@ -505,10 +505,12 @@
           confirmButtonColor: '#2563eb'
         });
 
+        // Refresh status finalisasi
         await loadStatusFinalisasi();
-
+        
+        // Refresh seluruh data rekap admin
         if (typeof reloadRekapAdmin === 'function') {
-          reloadRekapAdmin();
+          await reloadRekapAdmin();
         }
 
       } catch (e) {
