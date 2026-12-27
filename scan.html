@@ -1,3 +1,26 @@
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // Periksa status login
+  if (!Auth.isLoggedIn()) {
+    window.location.href = 'index.html';
+    return;
+  }
+
+  // Ambil data pengguna
+  const user = Auth.getUser();
+
+  // Hanya Admin yang boleh mengakses Scanner Gerbang
+  if (
+    !user ||
+    String(user.role || '').toLowerCase() !== 'admin'
+  ) {
+    alert('Akses ditolak! Scanner Gerbang hanya dapat diakses oleh Admin.');
+    window.location.href = 'home.html';
+    return;
+  }
+});
+</script>
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
