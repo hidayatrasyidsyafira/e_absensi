@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -12,19 +13,13 @@
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
   </style>
 
-  <!-- ========================================================= -->
-  <!-- LOGOUT GUARD: dipasang paling awal di window capture phase -->
-  <!-- ========================================================= -->
+  <!-- LOGOUT GUARD -->
   <script>
     (function () {
       function getCurrentUser() {
         try {
-          if (typeof Auth !== 'undefined' && Auth && typeof Auth.getUser === 'function') {
-            return Auth.getUser();
-          }
-          if (window.Auth && typeof window.Auth.getUser === 'function') {
-            return window.Auth.getUser();
-          }
+          if (typeof Auth !== 'undefined' && Auth && typeof Auth.getUser === 'function') return Auth.getUser();
+          if (window.Auth && typeof window.Auth.getUser === 'function') return window.Auth.getUser();
         } catch (e) {}
         return null;
       }
@@ -39,11 +34,8 @@
           const href = String((node.getAttribute && node.getAttribute('href')) || '').toLowerCase();
 
           const textMatch = text.length <= 30 && (
-            text === 'keluar' ||
-            text === 'logout' ||
-            text === 'log out' ||
-            text === 'sign out' ||
-            text.includes('logout') ||
+            text === 'keluar' || text === 'logout' || text === 'log out' ||
+            text === 'sign out' || text.includes('logout') ||
             (text.includes('keluar') && text.length <= 15)
           );
 
@@ -70,17 +62,15 @@
 
           if (window.__bypassLogoutGuard) {
             window.__bypassLogoutGuard = false;
-            return; // lanjut logout normal
+            return;
           }
 
-          // Tahan logout dulu
           e.preventDefault();
           e.stopImmediatePropagation();
           e.stopPropagation();
 
           let pending = Number(window.totalPendingKelasDiajar || 0);
 
-          // Coba refresh dari server untuk angka terbaru
           try {
             if (typeof API !== 'undefined' && API && typeof API.post === 'function' &&
                 typeof Auth !== 'undefined' && Auth && typeof Auth.getToken === 'function') {
@@ -118,14 +108,13 @@
             icon: 'warning',
             title: 'Masih Ada Siswa Pending',
             html: `
-              <div style="text-align:left; font-size:0.9rem; line-height:1.6;">
+              <div style="text-align:left;font-size:0.9rem;line-height:1.6;">
                 <p>Masih ada <b style="color:#ea580c;">${pending} siswa</b> yang belum diubah statusnya pada sesi mapel yang sudah selesai.</p>
-                <p style="margin-top:8px; color:#6b7280; font-size:0.8rem;">
+                <p style="margin-top:8px;color:#6b7280;font-size:0.8rem;">
                   Tutup sesi terlebih dahulu atau pastikan status siswa sudah sesuai sebelum keluar.<br>
                   Yakin ingin keluar dari aplikasi?
                 </p>
-              </div>
-            `,
+              </div>`,
             showCancelButton: true,
             confirmButtonText: 'Tetap Keluar',
             cancelButtonText: 'Batal',
@@ -145,6 +134,7 @@
     })();
   </script>
 </head>
+
 <body class="bg-gray-50 min-h-screen p-4 md:p-6 pb-20">
 
   <div class="mb-8">
@@ -155,7 +145,9 @@
   <!-- ADMIN -->
   <div id="panelAdmin" class="hidden space-y-6">
     <h2 class="font-bold text-gray-800 text-lg flex items-center gap-2">
-      <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+      <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+      </svg>
       Statistik Kehadiran Hari Ini
     </h2>
 
@@ -189,25 +181,19 @@
         </h3>
       </div>
 
-      <!-- Kartu Finalisasi Harian -->
       <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 m-2">
         <div class="flex items-center justify-between mb-3">
           <div>
             <div class="font-bold text-gray-800 text-sm">Finalisasi Harian</div>
             <div class="text-xs text-gray-500" id="finalisasiInfo">Memuat status…</div>
           </div>
-          <div id="finalisasiBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded bg-gray-100 text-gray-600">
-            -
-          </div>
+          <div id="finalisasiBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded bg-gray-100 text-gray-600">-</div>
         </div>
-
         <div class="flex gap-2">
-          <button id="btnFinalisasiHarian"
-            class="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold py-2 px-3 rounded-xl transition disabled:opacity-50 disabled:cursor-not-allowed">
+          <button id="btnFinalisasiHarian" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold py-2 px-3 rounded-xl transition disabled:opacity-50 disabled:cursor-not-allowed">
             Finalisasi Harian
           </button>
-          <button id="btnHapusFinalisasi"
-            class="flex-1 bg-red-50 hover:bg-red-100 text-red-700 text-sm font-bold py-2 px-3 rounded-xl border border-red-200 transition hidden disabled:opacity-50 disabled:cursor-not-allowed">
+          <button id="btnHapusFinalisasi" class="flex-1 bg-red-50 hover:bg-red-100 text-red-700 text-sm font-bold py-2 px-3 rounded-xl border border-red-200 transition hidden disabled:opacity-50 disabled:cursor-not-allowed">
             Hapus Finalisasi
           </button>
         </div>
@@ -219,16 +205,16 @@
 
   <!-- GURU -->
   <div id="panelGuru" class="hidden space-y-6">
-
-    <!-- GRID 2 KOLOM: WALI KELAS & KELAS DIAJAR -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
-      <!-- KOLOM 1: WALI KELAS -->
+      <!-- WALI KELAS -->
       <div id="panelWaliKelas" class="hidden">
         <div class="bg-white rounded-xl shadow-sm border border-blue-200 overflow-hidden h-full flex flex-col">
           <div class="bg-blue-600 p-4 text-white flex justify-between items-center">
             <h2 class="font-bold flex items-center gap-2">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+              </svg>
               Rekap Kelas Wali: <span id="infoWaliKelas">-</span>
             </h2>
             <span class="text-xs bg-blue-700/50 px-2 py-1 rounded" id="tanggalWaliKelas">-</span>
@@ -259,28 +245,25 @@
         </div>
       </div>
 
-      <!-- KOLOM 2: KELAS DIAJAR (SESUAI JADWAL & SESI HARI INI) -->
+      <!-- KELAS DIAJAR -->
       <div id="panelKelasDiajar" class="hidden">
         <div class="bg-white rounded-xl shadow-sm border border-indigo-200 overflow-hidden h-full flex flex-col">
           <div class="bg-indigo-600 p-4 text-white flex justify-between items-center">
             <h2 class="font-bold flex items-center gap-2">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+              </svg>
               Rekap Kelas Diajar
             </h2>
             <span class="text-xs bg-indigo-700/50 px-2 py-1 rounded" id="tanggalKelasDiajar">-</span>
           </div>
 
           <div class="p-4 flex-1 flex flex-col">
-            <div id="kdEmpty" class="hidden text-center text-sm text-gray-400 py-8">
-              Tidak ada jadwal mengajar hari ini.
-            </div>
-
+            <div id="kdEmpty" class="hidden text-center text-sm text-gray-400 py-8">Tidak ada jadwal mengajar hari ini.</div>
             <div id="kdContent" class="flex-1 flex flex-col">
               <div class="mb-3">
                 <label class="block text-[10px] font-bold uppercase text-gray-500 mb-1">Pilih Sesi / Kelas Hari Ini</label>
-                <select id="selectSesiDiajar"
-                  class="w-full px-3 py-2 border rounded-lg text-sm bg-gray-50 font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                </select>
+                <select id="selectSesiDiajar" class="w-full px-3 py-2 border rounded-lg text-sm bg-gray-50 font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
               </div>
 
               <div class="flex items-center justify-between mb-3 bg-indigo-50 border border-indigo-100 rounded-lg px-3 py-2">
@@ -317,13 +300,14 @@
           </div>
         </div>
       </div>
-
     </div>
 
-    <!-- PERSETUJUAN IZIN SISWA -->
+    <!-- PERSETUJUAN IZIN -->
     <div>
       <h2 class="font-bold text-gray-800 text-lg mb-3 flex items-center gap-2">
-        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707l.293 5.414V19a2 2 0 01-2 2z"></path>
+        </svg>
         Persetujuan Izin Siswa
       </h2>
       <div id="listPersetujuanIzin" class="space-y-3"></div>
@@ -337,13 +321,10 @@
       <button onclick="switchTab('mapel')" id="tabBtnMapel" class="flex-1 py-2 text-sm font-semibold rounded-lg text-gray-500 hover:text-gray-800 transition-all">Riwayat Mapel</button>
       <button onclick="switchTab('izin')" id="tabBtnIzin" class="flex-1 py-2 text-sm font-semibold rounded-lg text-gray-500 hover:text-gray-800 transition-all">Izin / Sakit</button>
     </div>
-
     <div id="listGerbang" class="space-y-2"></div>
     <div id="listMapel" class="space-y-2 hidden"></div>
     <div id="listIzin" class="space-y-2 hidden">
-      <button onclick="document.getElementById('modalIzin').classList.remove('hidden')" class="w-full bg-blue-600 text-white font-semibold py-3 rounded-xl mb-4 hover:bg-blue-700 transition-colors shadow-sm">
-        + Ajukan Izin / Sakit
-      </button>
+      <button onclick="document.getElementById('modalIzin').classList.remove('hidden')" class="w-full bg-blue-600 text-white font-semibold py-3 rounded-xl mb-4 hover:bg-blue-700 transition-colors shadow-sm">+ Ajukan Izin / Sakit</button>
       <div id="riwayatIzinSiswa" class="space-y-2"></div>
     </div>
   </div>
@@ -382,12 +363,11 @@
     </div>
   </div>
 
-  <!-- MODAL KOREKSI -->
+  <!-- MODAL KOREKSI FINAL WALI KELAS -->
   <div id="koreksiModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-md p-6">
       <h2 class="text-lg font-bold mb-1">Koreksi Status Final</h2>
       <p class="text-sm text-gray-500 mb-4">Siswa: <span id="koreksiNama" class="font-semibold text-gray-800"></span></p>
-
       <div class="space-y-4">
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Status Baru</label>
@@ -404,7 +384,6 @@
           <textarea id="koreksiAlasan" rows="3" class="w-full px-3 py-2 border rounded-lg" placeholder="Contoh: Scanner gerbang rusak, siswa sudah konfirmasi hadir."></textarea>
         </div>
       </div>
-
       <div class="flex gap-2 justify-end pt-4">
         <button type="button" onclick="closeKoreksiModal()" class="px-4 py-2 text-gray-600 font-medium hover:bg-gray-100 rounded-lg">Batal</button>
         <button type="button" onclick="submitKoreksi()" class="px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700">Simpan</button>
@@ -412,12 +391,11 @@
     </div>
   </div>
 
-  <!-- MODAL KOREKSI ABSENSI MAPEL (TERPISAH DARI KOREKSI WALI KELAS) -->
+  <!-- MODAL KOREKSI MAPEL -->
   <div id="koreksiMapelModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-md p-6">
       <h2 class="text-lg font-bold mb-1">Koreksi Absensi Mapel</h2>
       <p class="text-sm text-gray-500 mb-4">Siswa: <span id="koreksiMapelNama" class="font-semibold text-gray-800"></span></p>
-
       <div class="space-y-4">
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Status Baru</label>
@@ -434,7 +412,6 @@
           <textarea id="koreksiMapelAlasan" rows="3" class="w-full px-3 py-2 border rounded-lg" placeholder="Tuliskan alasan koreksi..."></textarea>
         </div>
       </div>
-
       <div class="flex gap-2 justify-end pt-4">
         <button type="button" onclick="closeKoreksiMapelModal()" class="px-4 py-2 text-gray-600 font-medium hover:bg-gray-100 rounded-lg">Batal</button>
         <button type="button" id="btnSimpanKoreksiMapel" onclick="submitKoreksiMapel()" class="px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50">Simpan</button>
@@ -445,12 +422,15 @@
   <script src="config.js"></script>
   <script src="api.js"></script>
   <script src="auth.js"></script>
+
   <script>
     let koreksiUserId = null;
-    let currentWaliKelas = '';
     let koreksiMapelSesiId = null;
     let koreksiMapelUserId = null;
+    let koreksiMapelJadwal = null;
     let rekapKelasDiajarList = [];
+
+    let currentWaliKelas = '';
     let totalPendingKelasDiajar = 0;
 
     function escapeJsStr(v) {
@@ -473,24 +453,20 @@
 
     function getAuthUserSafe() {
       try {
-        if (typeof Auth !== 'undefined' && Auth && typeof Auth.getUser === 'function') {
-          return Auth.getUser();
-        }
-        if (window.Auth && typeof window.Auth.getUser === 'function') {
-          return window.Auth.getUser();
-        }
+        if (typeof Auth !== 'undefined' && Auth && typeof Auth.getUser === 'function') return Auth.getUser();
+        if (window.Auth && typeof window.Auth.getUser === 'function') return window.Auth.getUser();
       } catch (e) {}
       return null;
     }
 
     // ============================================
-    // FINALISASI HARIAN (ADMIN)
+    // FINALISASI HARIAN ADMIN
     // ============================================
     async function loadStatusFinalisasi() {
       const badge = document.getElementById('finalisasiBadge');
-      const info  = document.getElementById('finalisasiInfo');
-      const btnFin  = document.getElementById('btnFinalisasiHarian');
-      const btnHap  = document.getElementById('btnHapusFinalisasi');
+      const info = document.getElementById('finalisasiInfo');
+      const btnFin = document.getElementById('btnFinalisasiHarian');
+      const btnHap = document.getElementById('btnHapusFinalisasi');
       if (!badge || !info || !btnFin || !btnHap) return;
 
       const res = await API.post('getStatusFinalisasi', { token: Auth.getToken() });
@@ -500,7 +476,6 @@
       }
 
       const { finalized, jumlah, tanggal } = res.data;
-
       if (finalized) {
         badge.textContent = 'FINAL';
         badge.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded bg-green-100 text-green-700';
@@ -524,14 +499,10 @@
 
       const konfirm = await Swal.fire({
         title: 'Finalisasi Harian?',
-        html: `
-          <div style="text-align:left; font-size:0.9rem; line-height:1.6;">
-            <p>Siswa tanpa scan gerbang akan ditandai <b style="color:#dc2626;">ALFA otomatis</b>.</p>
-            <p style="margin-top:8px; color:#6b7280; font-size:0.8rem;">
-              Tindakan ini bisa diulang dengan menghapus finalisasi dulu.
-            </p>
-          </div>
-        `,
+        html: `<div style="text-align:left;font-size:0.9rem;line-height:1.6;">
+          <p>Siswa tanpa scan gerbang akan ditandai <b style="color:#dc2626;">ALFA otomatis</b>.</p>
+          <p style="margin-top:8px;color:#6b7280;font-size:0.8rem;">Tindakan ini bisa diulang dengan menghapus finalisasi dulu.</p>
+        </div>`,
         icon: 'question',
         showCancelButton: true,
         confirmButtonText: 'Ya, Finalisasi',
@@ -554,7 +525,6 @@
 
       try {
         const res = await API.post('finalisasiHarian', { token: Auth.getToken() });
-
         if (!res.success) {
           await Swal.fire({
             icon: 'error',
@@ -570,40 +540,34 @@
         const s = d.summary || {};
         const row = (label, val, color) => `
           <tr>
-            <td style="padding:4px 8px; color:#6b7280; text-align:left;">${label}</td>
-            <td style="padding:4px 8px; text-align:right; font-weight:700; color:${color || '#111827'};">${val}</td>
-          </tr>
-        `;
+            <td style="padding:4px 8px;color:#6b7280;text-align:left;">${label}</td>
+            <td style="padding:4px 8px;text-align:right;font-weight:700;color:${color || '#111827'};">${val}</td>
+          </tr>`;
 
         await Swal.fire({
           icon: 'success',
           title: 'Finalisasi Selesai',
-          html: `
-            <div style="text-align:left; font-size:0.9rem;">
-              <p style="margin-bottom:10px; color:#374151;">
-                Tanggal: <b>${d.tanggal}</b>
-              </p>
-              <table style="width:100%; border-collapse:collapse; background:#f9fafb; border-radius:8px; overflow:hidden;">
-                ${row('Total siswa', d.total)}
-                ${row('Hadir', s.hadir ?? 0, '#16a34a')}
-                ${row('Terlambat', s.terlambat ?? 0, '#ca8a04')}
-                ${row('Izin', s.izin ?? 0, '#ca8a04')}
-                ${row('Sakit', s.sakit ?? 0, '#ca8a04')}
-                ${row('Alfa', s.alfa ?? 0, '#dc2626')}
-              </table>
-              <p style="margin-top:12px; font-size:0.8rem; color:#6b7280;">
-                Auto-alpha gerbang: <b>${d.alphaGerbangAuto ?? 0}</b><br>
-                Auto-alpha mapel: <b>${d.alphaMapelAuto ?? 0}</b>
-              </p>
-            </div>
-          `,
+          html: `<div style="text-align:left;font-size:0.9rem;">
+            <p style="margin-bottom:10px;color:#374151;">Tanggal: <b>${d.tanggal}</b></p>
+            <table style="width:100%;border-collapse:collapse;background:#f9fafb;border-radius:8px;overflow:hidden;">
+              ${row('Total siswa', d.total)}
+              ${row('Hadir', s.hadir ?? 0, '#16a34a')}
+              ${row('Terlambat', s.terlambat ?? 0, '#ca8a04')}
+              ${row('Izin', s.izin ?? 0, '#ca8a04')}
+              ${row('Sakit', s.sakit ?? 0, '#ca8a04')}
+              ${row('Alfa', s.alfa ?? 0, '#dc2626')}
+            </table>
+            <p style="margin-top:12px;font-size:0.8rem;color:#6b7280;">
+              Auto-alpha gerbang: <b>${d.alphaGerbangAuto ?? 0}</b><br>
+              Auto-alpha mapel: <b>${d.alphaMapelAuto ?? 0}</b>
+            </p>
+          </div>`,
           confirmButtonText: 'OK',
           confirmButtonColor: '#2563eb'
         });
 
         await loadStatusFinalisasi();
         if (typeof reloadRekapAdmin === 'function') reloadRekapAdmin();
-
       } catch (e) {
         await Swal.fire({
           icon: 'error',
@@ -624,14 +588,10 @@
 
       const konfirm = await Swal.fire({
         title: 'Hapus Finalisasi Hari Ini?',
-        html: `
-          <div style="text-align:left; font-size:0.9rem; line-height:1.6;">
-            <p>Semua data <b>Rekap_Harian</b> untuk hari ini akan <b style="color:#dc2626;">dihapus</b>.</p>
-            <p style="margin-top:8px; color:#6b7280; font-size:0.8rem;">
-              Setelah itu Anda bisa melakukan finalisasi ulang.
-            </p>
-          </div>
-        `,
+        html: `<div style="text-align:left;font-size:0.9rem;line-height:1.6;">
+          <p>Semua data <b>Rekap_Harian</b> untuk hari ini akan <b style="color:#dc2626;">dihapus</b>.</p>
+          <p style="margin-top:8px;color:#6b7280;font-size:0.8rem;">Setelah itu Anda bisa melakukan finalisasi ulang.</p>
+        </div>`,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonText: 'Ya, Hapus',
@@ -667,7 +627,6 @@
         }
 
         const res = await API.post('hapusFinalisasi', { token: Auth.getToken(), tanggal });
-
         if (!res.success) {
           await Swal.fire({
             icon: 'error',
@@ -682,21 +641,16 @@
         await Swal.fire({
           icon: 'success',
           title: 'Finalisasi Dihapus',
-          html: `
-            <div style="font-size:0.9rem;">
-              <p>Tanggal <b>${tanggal}</b> berhasil dihapus.</p>
-              <p style="margin-top:6px; color:#6b7280; font-size:0.8rem;">
-                ${res.data.deleted} baris dihapus dari Rekap_Harian.
-              </p>
-            </div>
-          `,
+          html: `<div style="font-size:0.9rem;">
+            <p>Tanggal <b>${tanggal}</b> berhasil dihapus.</p>
+            <p style="margin-top:6px;color:#6b7280;font-size:0.8rem;">${res.data.deleted} baris dihapus dari Rekap_Harian.</p>
+          </div>`,
           confirmButtonText: 'OK',
           confirmButtonColor: '#2563eb'
         });
 
         await loadStatusFinalisasi();
         if (typeof reloadRekapAdmin === 'function') reloadRekapAdmin();
-
       } catch (e) {
         await Swal.fire({
           icon: 'error',
@@ -718,6 +672,9 @@
       if (btnHap) btnHap.addEventListener('click', hapusFinalisasiAdmin);
     });
 
+    // ============================================
+    // PEMUATAN DASHBOARD BERDASARKAN ROLE
+    // ============================================
     window.addEventListener('DOMContentLoaded', async () => {
       const user = getAuthUserSafe();
       if (!user) return;
@@ -731,6 +688,7 @@
       } else if (user.role === 'guru') {
         document.getElementById('panelGuru').classList.remove('hidden');
         loadPersetujuanIzin();
+
         if (user.wali_kelas) {
           loadWaliKelas(user.wali_kelas);
         } else {
@@ -771,41 +729,28 @@
             html += `<div class="px-2 pt-2 text-xs font-bold text-gray-500 uppercase">Belum Absen Gerbang (${belum.length})</div>`;
             html += belum.map(s => `
               <div class="bg-gray-50 p-3 rounded-lg border border-gray-100 flex justify-between items-center">
-                <div>
-                  <div class="font-bold text-gray-800 text-sm">${s.nama}</div>
-                  <div class="text-xs text-gray-500">${s.kelas}</div>
-                </div>
+                <div><div class="font-bold text-gray-800 text-sm">${s.nama}</div><div class="text-xs text-gray-500">${s.kelas}</div></div>
                 <div class="text-[10px] font-bold uppercase tracking-wider text-red-500 bg-red-100 px-2 py-1 rounded">Belum Absen Gerbang</div>
-              </div>
-            `).join('');
+              </div>`).join('');
           }
 
           if (izin.length > 0) {
             html += `<div class="px-2 pt-3 text-xs font-bold text-yellow-600 uppercase">Izin / Sakit (${izin.length})</div>`;
             html += izin.map(s => `
               <div class="bg-yellow-50 p-3 rounded-lg border border-yellow-100 flex justify-between items-center">
-                <div>
-                  <div class="font-bold text-gray-800 text-sm">${s.nama}</div>
-                  <div class="text-xs text-gray-500">${s.kelas}</div>
-                </div>
+                <div><div class="font-bold text-gray-800 text-sm">${s.nama}</div><div class="text-xs text-gray-500">${s.kelas}</div></div>
                 <div class="text-[10px] font-bold uppercase tracking-wider text-yellow-700 bg-yellow-100 px-2 py-1 rounded">Izin / Sakit</div>
-              </div>
-            `).join('');
+              </div>`).join('');
           }
 
           if (alfa.length > 0) {
             html += `<div class="px-2 pt-3 text-xs font-bold text-red-600 uppercase">Alfa Gerbang (${alfa.length})</div>`;
             html += alfa.map(s => `
               <div class="bg-red-50 p-3 rounded-lg border border-red-100 flex justify-between items-center">
-                <div>
-                  <div class="font-bold text-gray-800 text-sm">${s.nama}</div>
-                  <div class="text-xs text-gray-500">${s.kelas}</div>
-                </div>
+                <div><div class="font-bold text-gray-800 text-sm">${s.nama}</div><div class="text-xs text-gray-500">${s.kelas}</div></div>
                 <div class="text-[10px] font-bold uppercase tracking-wider text-red-700 bg-red-100 px-2 py-1 rounded">Alfa</div>
-              </div>
-            `).join('');
+              </div>`).join('');
           }
-
           listAlpha.innerHTML = html;
         }
 
@@ -830,16 +775,9 @@
 
             return `
               <div class="bg-white p-3 rounded-xl shadow-sm border border-gray-100 flex justify-between items-center">
-                <div>
-                  <div class="font-bold text-gray-800 text-sm capitalize">${tipe}</div>
-                  <div class="text-xs text-gray-500">${formatTgl(g.tanggal)}</div>
-                </div>
-                <div class="text-right">
-                  <div class="font-mono text-sm ${color}">${jam}</div>
-                  <div class="text-[10px] font-bold uppercase tracking-wider ${color}">${label}</div>
-                </div>
-              </div>
-            `;
+                <div><div class="font-bold text-gray-800 text-sm capitalize">${tipe}</div><div class="text-xs text-gray-500">${formatTgl(g.tanggal)}</div></div>
+                <div class="text-right"><div class="font-mono text-sm ${color}">${jam}</div><div class="text-[10px] font-bold uppercase tracking-wider ${color}">${label}</div></div>
+              </div>`;
           }).join('');
         }
 
@@ -855,16 +793,9 @@
 
             return `
               <div class="bg-white p-3 rounded-xl shadow-sm border border-gray-100 flex justify-between items-center">
-                <div>
-                  <div class="font-bold text-gray-800 text-sm">${m.mapel}</div>
-                  <div class="text-xs text-gray-500">Jam ke-${m.jam_ke} • ${m.kelas}</div>
-                </div>
-                <div class="text-right">
-                  <div class="text-xs text-gray-500">${formatTgl(m.tanggal)}</div>
-                  <div class="text-[10px] font-bold uppercase tracking-wider ${color}">${m.status}</div>
-                </div>
-              </div>
-            `;
+                <div><div class="font-bold text-gray-800 text-sm">${m.mapel}</div><div class="text-xs text-gray-500">Jam ke-${m.jam_ke} • ${m.kelas}</div></div>
+                <div class="text-right"><div class="text-xs text-gray-500">${formatTgl(m.tanggal)}</div><div class="text-[10px] font-bold uppercase tracking-wider ${color}">${m.status}</div></div>
+              </div>`;
           }).join('');
         }
 
@@ -873,7 +804,7 @@
     });
 
     // ==========================================
-    // KELAS DIAJAR (GURU MAPEL / SESI)
+    // KELAS DIAJAR
     // ==========================================
     async function loadKelasDiajar() {
       const panel = document.getElementById('panelKelasDiajar');
@@ -896,7 +827,7 @@
       const fromRoot = Number(res.data.totalPending || 0);
       const fromItems = rekapKelasDiajarList.reduce((sum, it) => sum + (Number(it.pendingCount) || 0), 0);
       totalPendingKelasDiajar = Math.max(fromRoot, fromItems);
-      window.totalPendingKelasDiajar = totalPendingKelasDiajar; // ✅ ekspos ke guard
+      window.totalPendingKelasDiajar = totalPendingKelasDiajar;
 
       if (rekapKelasDiajarList.length === 0) {
         document.getElementById('kdEmpty').classList.remove('hidden');
@@ -914,15 +845,14 @@
           : item.status_sesi === 'waktunya_buka' ? 'WAKTUNYA'
           : item.status_sesi === 'terlewat' ? 'TERLEWAT'
           : 'BELUM BUKA';
+
         return `<option value="${idx}">
           ${item.jam_mulai}-${item.jam_selesai} • ${item.kelas} • ${item.mapel_nama} (Jam ke-${item.jam_ke}) [${statusLabel}]
         </option>`;
       }).join('');
 
       let defaultIdx = rekapKelasDiajarList.findIndex(x => x.status_sesi === 'open');
-      if (defaultIdx === -1) {
-        defaultIdx = rekapKelasDiajarList.findIndex(x => x.status_sesi === 'waktunya_buka');
-      }
+      if (defaultIdx === -1) defaultIdx = rekapKelasDiajarList.findIndex(x => x.status_sesi === 'waktunya_buka');
       if (defaultIdx === -1) defaultIdx = 0;
 
       sel.value = String(defaultIdx);
@@ -941,6 +871,7 @@
 
       const badge = document.getElementById('kdStatusSesi');
       const st = item.status_sesi;
+
       if (st === 'open') {
         badge.textContent = 'SESI OPEN';
         badge.className = 'text-[10px] font-bold uppercase px-2 py-1 rounded bg-green-100 text-green-700';
@@ -993,11 +924,24 @@
           badgeColor = 'bg-gray-100 text-gray-500'; label = 'Belum Absen';
         }
 
-        // Tombol hanya untuk Pending yang memiliki sesi_id valid.
-        // Sesi_id diperlukan backend untuk menentukan absensi mapel yang dikoreksi.
-        const koreksiBtn = status === 'pending' && item.sesi_id
+        /*
+         * PERBAIKAN:
+         * Tombol koreksi tidak lagi bergantung pada item.sesi_id.
+         * Data jadwal dikirim agar backend dapat membuat sesi jika belum ada.
+         */
+        const koreksiBtn = status === 'pending'
           ? `<button type="button"
-                onclick="openKoreksiMapelModal('${escapeJsStr(item.sesi_id)}','${escapeJsStr(s.user_id)}','${escapeJsStr(s.nama)}')"
+                onclick="openKoreksiMapelModal(
+                  '${escapeJsStr(item.sesi_id || '')}',
+                  '${escapeJsStr(s.user_id)}',
+                  '${escapeJsStr(s.nama)}',
+                  '${escapeJsStr(item.jadwal_id || '')}',
+                  '${escapeJsStr(item.kelas || '')}',
+                  '${escapeJsStr(item.mapel_kode || '')}',
+                  '${escapeJsStr(item.jam_ke || '')}',
+                  '${escapeJsStr(item.jam_mulai || '')}',
+                  '${escapeJsStr(item.jam_selesai || '')}'
+                )"
                 class="text-[10px] bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded font-semibold whitespace-nowrap">
                 Koreksi
               </button>`
@@ -1013,22 +957,33 @@
               <span class="px-2 py-1 text-[10px] font-bold uppercase rounded whitespace-nowrap ${badgeColor}">${label}</span>
               ${koreksiBtn}
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
 
     // ==========================================
-    // KOREKSI ABSENSI KELAS DIAJAR (MAPEL)
+    // KOREKSI ABSENSI MAPEL
     // ==========================================
-    function openKoreksiMapelModal(sesiId, userId, nama) {
-      if (!sesiId || !userId) {
-        alert('Data sesi atau siswa tidak lengkap.');
+    function openKoreksiMapelModal(
+      sesiId, userId, nama, jadwalId, kelas, mapel, jamKe, jamMulai, jamSelesai
+    ) {
+      if (!userId) {
+        alert('Data siswa tidak lengkap.');
         return;
       }
 
-      koreksiMapelSesiId = sesiId;
+      koreksiMapelSesiId = sesiId || null;
       koreksiMapelUserId = userId;
+
+      koreksiMapelJadwal = {
+        jadwal_id: jadwalId || '',
+        kelas: kelas || '',
+        mapel: mapel || '',
+        jam_ke: jamKe || '',
+        jam_mulai: jamMulai || '',
+        jam_selesai: jamSelesai || ''
+      };
+
       document.getElementById('koreksiMapelNama').textContent = nama || '-';
       document.getElementById('koreksiMapelStatus').value = 'hadir';
       document.getElementById('koreksiMapelAlasan').value = '';
@@ -1039,6 +994,7 @@
       document.getElementById('koreksiMapelModal').classList.add('hidden');
       koreksiMapelSesiId = null;
       koreksiMapelUserId = null;
+      koreksiMapelJadwal = null;
     }
 
     async function submitKoreksiMapel() {
@@ -1050,8 +1006,9 @@
         alert('Alasan koreksi wajib diisi.');
         return;
       }
-      if (!koreksiMapelSesiId || !koreksiMapelUserId) {
-        alert('Data sesi atau siswa tidak ditemukan.');
+
+      if (!koreksiMapelUserId || !koreksiMapelJadwal) {
+        alert('Data siswa atau jadwal tidak ditemukan.');
         return;
       }
 
@@ -1064,15 +1021,25 @@
           sesi_id: koreksiMapelSesiId,
           user_id: koreksiMapelUserId,
           status_baru: status_baru,
-          alasan: alasan
+          alasan: alasan,
+
+          // Informasi jadwal untuk kasus sesi belum pernah dibuka
+          jadwal_id: koreksiMapelJadwal.jadwal_id,
+          kelas: koreksiMapelJadwal.kelas,
+          mapel: koreksiMapelJadwal.mapel,
+          jam_ke: koreksiMapelJadwal.jam_ke,
+          jam_mulai: koreksiMapelJadwal.jam_mulai,
+          jam_selesai: koreksiMapelJadwal.jam_selesai
         });
 
         if (!res || !res.success) {
-          alert('Gagal menyimpan koreksi: ' + ((res && res.message) || 'Respons server tidak valid.'));
+          alert('Gagal menyimpan koreksi: ' +
+            ((res && res.message) || 'Respons server tidak valid.'));
           return;
         }
 
         closeKoreksiMapelModal();
+
         if (window.Swal) {
           await Swal.fire({
             icon: 'success',
@@ -1085,6 +1052,7 @@
         }
 
         await loadKelasDiajar();
+
       } catch (err) {
         console.error('Gagal koreksi absensi mapel:', err);
         alert('Terjadi kesalahan saat menyimpan koreksi: ' + err.message);
@@ -1095,7 +1063,7 @@
     }
 
     // ==========================================
-    // IZIN (SISWA)
+    // IZIN SISWA
     // ==========================================
     async function loadRiwayatIzinSiswa() {
       const res = await API.post('getIzin', { token: Auth.getToken() });
@@ -1120,15 +1088,15 @@
             </div>
             <div class="text-xs text-gray-500">${formatTgl(i.tanggal_mulai)} s/d ${formatTgl(i.tanggal_selesai)}</div>
             <div class="text-xs text-gray-600 mt-2 italic">"${i.alasan}"</div>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
 
     document.getElementById('formIzin').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = e.target.querySelector('button[type="submit"]');
-      btn.disabled = true; btn.textContent = 'Mengirim...';
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
 
       const res = await API.post('ajukanIzin', {
         token: Auth.getToken(),
@@ -1146,11 +1114,13 @@
       } else {
         alert(res.message);
       }
-      btn.disabled = false; btn.textContent = 'Kirim';
+
+      btn.disabled = false;
+      btn.textContent = 'Kirim';
     });
 
     // ==========================================
-    // PERSETUJUAN IZIN (GURU)
+    // PERSETUJUAN IZIN GURU
     // ==========================================
     async function loadPersetujuanIzin() {
       const res = await API.post('getIzin', { token: Auth.getToken() });
@@ -1180,8 +1150,7 @@
             <button onclick="updateIzin('${escapeJsStr(i.id)}', 'rejected')" class="flex-1 py-2 bg-red-100 text-red-700 rounded-lg text-sm font-semibold hover:bg-red-200">Tolak</button>
             <button onclick="updateIzin('${escapeJsStr(i.id)}', 'approved')" class="flex-1 py-2 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700">Setujui</button>
           </div>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
 
     async function updateIzin(id, status) {
@@ -1192,20 +1161,24 @@
     }
 
     // ==========================================
-    // WALI KELAS (GURU)
+    // WALI KELAS
     // ==========================================
     async function loadWaliKelas(kelas) {
       document.getElementById('panelWaliKelas').classList.remove('hidden');
       document.getElementById('infoWaliKelas').textContent = kelas;
 
       const today = new Date();
-      document.getElementById('tanggalWaliKelas').textContent = today.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-      document.getElementById('listWaliKelas').innerHTML = '<div class="text-center text-sm text-gray-400 py-4">Memuat data...</div>';
+      document.getElementById('tanggalWaliKelas').textContent =
+        today.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+
+      document.getElementById('listWaliKelas').innerHTML =
+        '<div class="text-center text-sm text-gray-400 py-4">Memuat data...</div>';
 
       const res = await API.post('getRekapWaliKelas', { token: Auth.getToken(), kelas });
 
       if (!res.success) {
-        document.getElementById('listWaliKelas').innerHTML = `<div class="text-red-500 text-sm bg-red-50 p-3 rounded-lg text-center">Gagal memuat: ${res.message}</div>`;
+        document.getElementById('listWaliKelas').innerHTML =
+          `<div class="text-red-500 text-sm bg-red-50 p-3 rounded-lg text-center">Gagal memuat: ${res.message}</div>`;
         return;
       }
 
@@ -1250,8 +1223,7 @@
               <span class="px-2 py-1 text-[10px] font-bold uppercase rounded ${badgeColor}">${label}</span>
               ${koreksiBtn}
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
 
@@ -1298,7 +1270,9 @@
       }
     }
 
+    // ==========================================
     // TAB SISWA
+    // ==========================================
     function switchTab(tab) {
       const btnG = document.getElementById('tabBtnGerbang');
       const btnM = document.getElementById('tabBtnMapel');
@@ -1307,7 +1281,8 @@
       const listM = document.getElementById('listMapel');
       const listI = document.getElementById('listIzin');
 
-      [btnG, btnM, btnI].forEach(b => b.className = 'flex-1 py-2 text-sm font-semibold rounded-lg text-gray-500 hover:text-gray-800 transition-all');
+      [btnG, btnM, btnI].forEach(b => b.className =
+        'flex-1 py-2 text-sm font-semibold rounded-lg text-gray-500 hover:text-gray-800 transition-all');
       [listG, listM, listI].forEach(l => l.classList.add('hidden'));
 
       if (tab === 'gerbang') {
@@ -1322,15 +1297,16 @@
       }
     }
 
-    // Auto-refresh data kelas diajar tiap 60 detik saat Guru membuka halaman
+    // AUTO-REFRESH KELAS DIAJAR TIAP 60 DETIK
     setInterval(() => {
       const user = getAuthUserSafe();
-      if (user && String(user.role).toLowerCase() === 'guru' && document.visibilityState === 'visible') {
+      if (user && String(user.role).toLowerCase() === 'guru' &&
+          document.visibilityState === 'visible') {
         loadKelasDiajar();
       }
     }, 60000);
 
-    // Refresh data pending saat tab kembali aktif
+    // REFRESH SAAT TAB KEMBALI AKTIF
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         const user = getAuthUserSafe();
