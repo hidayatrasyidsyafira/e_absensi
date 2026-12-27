@@ -214,6 +214,19 @@ async function handleLogout() {
     });
 
     if (hasil.isConfirmed) {
+      // Beri tahu iframe agar tidak menampilkan konfirmasi kedua
+      const iframe = document.getElementById('mainFrame');
+    
+      try {
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.__bypassLogoutGuard = true;
+        }
+    
+        window.__forceLogout = true;
+      } catch (error) {
+        console.warn('Gagal mengatur bypass logout:', error);
+      }
+    
       Auth.logout();
     }
 
