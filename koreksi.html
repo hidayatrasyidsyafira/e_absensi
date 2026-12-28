@@ -27,11 +27,14 @@
 
     <!-- INFORMASI -->
     <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 mb-5">
-      <div class="flex items-center justify-between gap-3">
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+
         <div>
           <p class="text-sm font-semibold text-blue-800">
             Data Siswa Pending
           </p>
+
           <p class="text-xs text-blue-600 mt-1">
             Data diambil dari seluruh jadwal mengajar Anda.
           </p>
@@ -43,27 +46,67 @@
           class="bg-white text-blue-600 border border-blue-200 hover:bg-blue-100 px-3 py-2 rounded-lg text-sm font-semibold">
           ↻ Muat Ulang
         </button>
+
       </div>
+
+      <!-- INFORMASI BATAS KOREKSI -->
+      <div class="mt-4 pt-3 border-t border-blue-200">
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+
+          <div>
+            <p class="text-xs font-semibold text-blue-800">
+              Batas Waktu Koreksi
+            </p>
+
+            <p id="infoBatasKoreksi" class="text-sm text-blue-700 mt-1">
+              Memeriksa batas waktu...
+            </p>
+          </div>
+
+          <span
+            id="statusMasaKoreksi"
+            class="px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700">
+            TERBUKA
+          </span>
+
+        </div>
+
+        <p
+          id="keteranganBatasKoreksi"
+          class="text-xs text-blue-600 mt-2">
+          Guru dapat melakukan koreksi sampai pukul 23.59 pada tanggal absensi yang sama.
+        </p>
+
+      </div>
+
     </div>
 
     <!-- LOADING -->
     <div id="loading" class="bg-white rounded-xl shadow-sm p-10 text-center">
+
       <div class="animate-spin rounded-full h-9 w-9 border-b-2 border-blue-600 mx-auto mb-3"></div>
+
       <p class="text-sm text-gray-500">
         Memuat data siswa pending...
       </p>
+
     </div>
 
     <!-- ERROR / EMPTY -->
     <div id="pesanKosong"
          class="hidden bg-white rounded-xl shadow-sm p-10 text-center">
+
       <div class="text-4xl mb-3">✓</div>
+
       <h3 class="font-bold text-gray-700">
         Tidak Ada Siswa Pending
       </h3>
+
       <p class="text-sm text-gray-500 mt-2">
         Semua status absensi siswa sudah diproses.
       </p>
+
     </div>
 
     <!-- TABEL KOREKSI -->
@@ -76,12 +119,15 @@
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
 
           <label class="flex items-center gap-2 text-sm font-semibold text-gray-700 cursor-pointer">
+
             <input
               type="checkbox"
               id="pilihSemuaPending"
               checked
               class="w-4 h-4 accent-blue-600">
+
             Pilih Semua
+
           </label>
 
           <span id="jumlahSiswa"
@@ -98,12 +144,14 @@
           <table class="w-full text-sm border-collapse">
 
             <thead class="bg-gray-100 sticky top-0 z-10">
+
               <tr>
                 <th class="p-3 text-center whitespace-nowrap">Pilih</th>
                 <th class="p-3 text-left">Nama Siswa</th>
                 <th class="p-3 text-center">Kelas</th>
                 <th class="p-3 text-left">Status Baru</th>
               </tr>
+
             </thead>
 
             <tbody id="tabelSiswaPending">
@@ -172,6 +220,195 @@
     let daftarPending = [];
     let prosesKoreksiBerjalan = false;
 
+    let tanggalHalamanKoreksi = '';
+    let intervalBatasKoreksi = null;
+    let koreksiSudahDikunci = false;
+
+
+    // ============================================
+    // WAKTU SEKOLAH - WITA
+    // ============================================
+
+    function getTanggalSekolah() {
+
+      const bagian = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Makassar',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(new Date());
+
+      const nilai = {};
+
+      bagian.forEach(item => {
+        nilai[item.type] = item.value;
+      });
+
+      return `${nilai.year}-${nilai.month}-${nilai.day}`;
+
+    }
+
+
+    function formatTanggalKoreksi(tanggal) {
+
+      if (!tanggal) return '-';
+
+      const bagian = tanggal.split('-');
+
+      return `${bagian[2]}-${bagian[1]}-${bagian[0]}`;
+
+    }
+
+
+    function koreksiMasihTerbuka() {
+
+      if (!tanggalHalamanKoreksi) return false;
+
+      return getTanggalSekolah() === tanggalHalamanKoreksi;
+
+    }
+
+
+    // ============================================
+    // INFORMASI BATAS KOREKSI
+    // ============================================
+
+    function tampilkanInfoBatasKoreksi() {
+
+      const info = document.getElementById('infoBatasKoreksi');
+      const status = document.getElementById('statusMasaKoreksi');
+      const keterangan = document.getElementById('keteranganBatasKoreksi');
+
+      if (!info || !status || !keterangan) return;
+
+      info.textContent =
+        `${formatTanggalKoreksi(tanggalHalamanKoreksi)} pukul 23.59 WITA`;
+
+      status.textContent = 'TERBUKA';
+
+      status.className =
+        'px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700';
+
+      keterangan.textContent =
+        'Guru dapat melakukan koreksi sampai pukul 23.59 pada tanggal absensi yang sama.';
+
+    }
+
+
+    // ============================================
+    // KUNCI KOREKSI SETELAH BERGANTI HARI
+    // ============================================
+
+    function kunciKoreksiKadaluarsa() {
+
+      if (koreksiSudahDikunci) return;
+
+      koreksiSudahDikunci = true;
+
+      document.querySelectorAll(
+        '.pilih-siswa-pending, .status-siswa-pending'
+      ).forEach(el => {
+        el.disabled = true;
+      });
+
+      const pilihSemua = document.getElementById('pilihSemuaPending');
+      const alasan = document.getElementById('alasanKoreksiMassal');
+      const btnSimpan = document.getElementById('btnSimpan');
+
+      if (pilihSemua) pilihSemua.disabled = true;
+
+      if (alasan) alasan.disabled = true;
+
+      if (btnSimpan) {
+
+        btnSimpan.disabled = true;
+        btnSimpan.textContent = 'Masa Koreksi Berakhir';
+
+        btnSimpan.classList.add(
+          'opacity-50',
+          'cursor-not-allowed'
+        );
+
+      }
+
+      const status = document.getElementById('statusMasaKoreksi');
+
+      if (status) {
+
+        status.textContent = 'DITUTUP';
+
+        status.className =
+          'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700';
+
+      }
+
+      const info = document.getElementById('infoBatasKoreksi');
+
+      if (info) {
+        info.textContent =
+          `${formatTanggalKoreksi(tanggalHalamanKoreksi)} - Batas waktu berakhir`;
+      }
+
+      const keterangan = document.getElementById('keteranganBatasKoreksi');
+
+      if (keterangan) {
+
+        keterangan.textContent =
+          'Masa koreksi guru telah berakhir. Koreksi hanya dapat dilakukan pada tanggal absensi yang sama.';
+
+        keterangan.className = 'text-xs text-red-600 mt-2';
+
+      }
+
+    }
+
+
+    // ============================================
+    // PERIKSA BATAS KOREKSI
+    // ============================================
+
+    function periksaBatasKoreksi() {
+
+      if (!tanggalHalamanKoreksi) return;
+
+      if (!koreksiMasihTerbuka()) {
+
+        kunciKoreksiKadaluarsa();
+
+        if (intervalBatasKoreksi) {
+
+          clearInterval(intervalBatasKoreksi);
+
+          intervalBatasKoreksi = null;
+
+        }
+
+      }
+
+    }
+
+
+    // ============================================
+    // PANTAU BATAS KOREKSI OTOMATIS
+    // ============================================
+
+    function mulaiPantauBatasKoreksi() {
+
+      if (intervalBatasKoreksi) {
+
+        clearInterval(intervalBatasKoreksi);
+
+      }
+
+      periksaBatasKoreksi();
+
+      intervalBatasKoreksi = setInterval(
+        periksaBatasKoreksi,
+        1000
+      );
+
+    }
+
 
     // ============================================
     // VALIDASI LOGIN DAN ROLE
@@ -192,7 +429,9 @@
         title: 'Akses Ditolak',
         text: 'Halaman ini hanya dapat diakses oleh Guru.'
       }).then(() => {
+
         window.location.href = 'home.html';
+
       });
 
     } else {
@@ -223,7 +462,9 @@
 
 
     function getTokenKoreksi() {
+
       return Auth.getToken();
+
     }
 
 
@@ -234,6 +475,16 @@
     async function muatDataPending() {
 
       if (prosesKoreksiBerjalan) return;
+
+      // Tetapkan tanggal data yang sedang dimuat
+      tanggalHalamanKoreksi = getTanggalSekolah();
+
+      koreksiSudahDikunci = false;
+
+      tampilkanInfoBatasKoreksi();
+
+      // Mulai pemantauan otomatis sampai pergantian hari
+      mulaiPantauBatasKoreksi();
 
       const loading = document.getElementById('loading');
       const panel = document.getElementById('panelKoreksi');
@@ -255,10 +506,15 @@
           token: getTokenKoreksi()
         });
 
+        // Periksa kembali apakah sudah berganti hari
+        periksaBatasKoreksi();
+
         if (!res || !res.success || !res.data) {
+
           throw new Error(
             res?.message || 'Gagal mengambil data absensi.'
           );
+
         }
 
         const jadwal = res.data.jadwal || [];
@@ -300,6 +556,9 @@
         renderTabelPending();
 
         panel.classList.remove('hidden');
+
+        // Pastikan tabel terkunci jika sudah berganti hari
+        periksaBatasKoreksi();
 
       } catch (error) {
 
@@ -405,6 +664,9 @@
       // Perbarui jumlah terpilih
       perbaruiJumlahTerpilih();
 
+      // Pastikan batas waktu diperiksa setelah tabel dibuat
+      periksaBatasKoreksi();
+
     }
 
 
@@ -424,8 +686,18 @@
 
       pilihSemua.onchange = function () {
 
+        if (!koreksiMasihTerbuka()) {
+
+          kunciKoreksiKadaluarsa();
+
+          return;
+
+        }
+
         checkboxSiswa.forEach(cb => {
+
           cb.checked = this.checked;
+
         });
 
         perbaruiJumlahTerpilih();
@@ -436,6 +708,14 @@
       checkboxSiswa.forEach(cb => {
 
         cb.addEventListener('change', function () {
+
+          if (!koreksiMasihTerbuka()) {
+
+            kunciKoreksiKadaluarsa();
+
+            return;
+
+          }
 
           pilihSemua.checked = Array.from(checkboxSiswa)
             .every(item => item.checked);
@@ -464,9 +744,14 @@
 
       const btn = document.getElementById('btnSimpan');
 
-      btn.disabled = jumlah === 0 || prosesKoreksiBerjalan;
+      btn.disabled =
+        jumlah === 0 ||
+        prosesKoreksiBerjalan ||
+        koreksiSudahDikunci ||
+        !koreksiMasihTerbuka();
 
       btn.classList.toggle('opacity-50', btn.disabled);
+
       btn.classList.toggle('cursor-not-allowed', btn.disabled);
 
     }
@@ -479,6 +764,21 @@
     async function simpanKoreksiMassal() {
 
       if (prosesKoreksiBerjalan) return;
+
+      // Pemeriksaan batas waktu sebelum proses dimulai
+      if (!koreksiMasihTerbuka()) {
+
+        kunciKoreksiKadaluarsa();
+
+        Swal.fire({
+          icon: 'warning',
+          title: 'Masa Koreksi Berakhir',
+          text: 'Guru hanya dapat melakukan koreksi pada tanggal absensi yang sama, sampai pukul 23.59 WITA.'
+        });
+
+        return;
+
+      }
 
       const checkboxTerpilih = Array.from(
         document.querySelectorAll('.pilih-siswa-pending:checked')
@@ -526,6 +826,21 @@
       });
 
       if (!hasilKonfirmasi.isConfirmed) return;
+
+      // Periksa batas waktu setelah konfirmasi
+      if (!koreksiMasihTerbuka()) {
+
+        kunciKoreksiKadaluarsa();
+
+        Swal.fire({
+          icon: 'warning',
+          title: 'Masa Koreksi Berakhir',
+          text: 'Waktu koreksi telah berakhir. Silakan lakukan koreksi pada tanggal absensi yang masih terbuka.'
+        });
+
+        return;
+
+      }
 
 
       // Kumpulkan data siswa terpilih
@@ -592,8 +907,33 @@
         const progres = document.getElementById('progresKoreksi');
 
         if (progres) {
+
           progres.textContent =
             `Memproses ${i + 1} dari ${daftarKoreksi.length}: ${siswa.nama}`;
+
+        }
+
+        // Periksa batas waktu sebelum mengirim setiap siswa
+        if (!koreksiMasihTerbuka()) {
+
+          gagal.push(
+            `${siswa.nama}: Masa koreksi telah berakhir.`
+          );
+
+          // Kunci seluruh halaman
+          kunciKoreksiKadaluarsa();
+
+          // Semua siswa berikutnya juga tidak boleh diproses
+          for (let j = i + 1; j < daftarKoreksi.length; j++) {
+
+            gagal.push(
+              `${daftarKoreksi[j].data.siswa.nama}: Masa koreksi telah berakhir.`
+            );
+
+          }
+
+          break;
+
         }
 
         try {
@@ -672,7 +1012,6 @@
 
       Swal.close();
 
-      btn.disabled = false;
       btn.textContent = 'Simpan Koreksi';
 
       const escapeHasil = value => escapeHTML(value);
