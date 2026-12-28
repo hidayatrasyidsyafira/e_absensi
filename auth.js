@@ -4,13 +4,8 @@
 // ============================================
 
 const Auth = {
-  // Batas waktu tidak aktif: 15 menit
   IDLE_TIMEOUT: 15 * 60 * 1000,
-
-  // Pemeriksaan setiap 1 detik
   CHECK_INTERVAL: 1000,
-
-  // Penyimpanan waktu aktivitas terakhir
   ACTIVITY_KEY: 'ABSENSI_LAST_ACTIVITY',
 
   idleTimer: null,
@@ -19,6 +14,7 @@ const Auth = {
   visibilityHandler: null,
   lastSavedActivity: 0,
   idleMonitorStarted: false,
+  idleLogoutInProgress: false,
 
   // ==========================================
   // SIMPAN SESSION
@@ -27,10 +23,14 @@ const Auth = {
     localStorage.setItem(APP_CONFIG.TOKEN_KEY, token);
     localStorage.setItem(APP_CONFIG.USER_KEY, JSON.stringify(user));
 
-    // Catat aktivitas awal setelah login
-    localStorage.setItem(this.ACTIVITY_KEY, Date.now().toString());
+    localStorage.setItem(
+      this.ACTIVITY_KEY,
+      Date.now().toString()
+    );
 
-    // Mulai pemantauan aktivitas
+    this.lastSavedActivity = Date.now();
+    this.idleLogoutInProgress = false;
+
     this.startIdleMonitor();
   },
 
@@ -97,6 +97,7 @@ const Auth = {
     const res = await API.post('verify', { token });
 
     if (!res.success) {
+      this.stopIdleMonitor();
       this.clearSession();
       return false;
     }
@@ -105,14 +106,15 @@ const Auth = {
   },
 
   // ==========================================
-  // CATAT AKTIVITAS PENGGUNA
+  // CATAT AKTIVITAS
   // ==========================================
   updateActivity() {
-    if (!this.isLoggedIn()) return;
+    if (!this.isLoggedIn() || this.idleLogoutInProgress) {
+      return;
+    }
 
     const now = Date.now();
 
-    // Hindari terlalu sering menulis ke localStorage
     if (now - this.lastSavedActivity < 3000) {
       return;
     }
@@ -126,19 +128,41 @@ const Auth = {
   },
 
   // ==========================================
+  // AMBIL SWEETALERT2
+  // ==========================================
+  getSweetAlert() {
+    try {
+      if (window.Swal) {
+        return window.Swal;
+      }
+
+      if (window.top && window.top.Swal) {
+        return window.top.Swal;
+      }
+    } catch (e) {
+      console.error('SweetAlert2 tidak dapat diakses:', e);
+    }
+
+    return null;
+  },
+
+  // ==========================================
   // PERIKSA WAKTU TIDAK AKTIF
   // ==========================================
-  
   checkIdleTimeout() {
     if (!this.isLoggedIn()) {
       this.stopIdleMonitor();
       return;
     }
-  
+
+    if (this.idleLogoutInProgress) {
+      return;
+    }
+
     const lastActivity = Number(
       localStorage.getItem(this.ACTIVITY_KEY) || 0
     );
-  
+
     if (!lastActivity) {
       localStorage.setItem(
         this.ACTIVITY_KEY,
@@ -146,19 +170,25 @@ const Auth = {
       );
       return;
     }
-  
+
     const idleTime = Date.now() - lastActivity;
-  
+
     if (idleTime >= this.IDLE_TIMEOUT) {
+      this.idleLogoutInProgress = true;
+
+      // Hentikan pemantauan agar dialog tidak berulang
       this.stopIdleMonitor();
-  
-      // Tampilkan SweetAlert sebelum logout
-      if (window.Swal) {
-        Swal.fire({
+
+      const SwalInstance = this.getSweetAlert();
+
+      if (SwalInstance) {
+        SwalInstance.fire({
           icon: 'warning',
           title: 'Sesi Berakhir',
           html: `
-            <p>Anda tidak melakukan aktivitas selama <b>15 menit</b>.</p>
+            <p>Anda tidak melakukan aktivitas selama
+            <b>15 menit</b>.</p>
+
             <p class="mt-2 text-gray-500 text-sm">
               Demi keamanan, Anda harus login kembali.
             </p>
@@ -169,16 +199,20 @@ const Auth = {
           allowEscapeKey: false
         }).then(() => {
           this.logout();
+        }).catch((error) => {
+          console.error('SweetAlert error:', error);
+          this.logout();
         });
+
       } else {
         alert(
-          'Sesi berakhir karena tidak ada aktivitas selama 15 menit.'
+          'Sesi berakhir karena tidak ada aktivitas selama 15 menit. Silakan login kembali.'
         );
+
         this.logout();
       }
     }
   },
-
 
   // ==========================================
   // MULAI PEMANTAUAN AKTIVITAS
@@ -186,12 +220,10 @@ const Auth = {
   startIdleMonitor() {
     if (!this.isLoggedIn()) return;
 
-    // Jangan memasang listener berulang kali
     if (this.idleMonitorStarted) return;
 
     this.idleMonitorStarted = true;
 
-    // Jika belum ada catatan aktivitas
     if (!localStorage.getItem(this.ACTIVITY_KEY)) {
       localStorage.setItem(
         this.ACTIVITY_KEY,
@@ -203,7 +235,8 @@ const Auth = {
       localStorage.getItem(this.ACTIVITY_KEY)
     );
 
-    // Aktivitas pengguna
+    this.idleLogoutInProgress = false;
+
     const events = [
       'mousemove',
       'mousedown',
@@ -226,9 +259,12 @@ const Auth = {
       );
     });
 
-    // Sinkronisasi aktivitas antar-tab
+    // Sinkronisasi antar-tab
     this.storageHandler = (event) => {
-      if (event.key === this.ACTIVITY_KEY && event.newValue) {
+      if (
+        event.key === this.ACTIVITY_KEY &&
+        event.newValue
+      ) {
         this.lastSavedActivity = Number(event.newValue);
       }
 
@@ -252,7 +288,7 @@ const Auth = {
       this.storageHandler
     );
 
-    // Periksa kembali ketika halaman dibuka dari background
+    // Periksa saat halaman kembali aktif
     this.visibilityHandler = () => {
       if (!document.hidden) {
         this.checkIdleTimeout();
@@ -264,12 +300,11 @@ const Auth = {
       this.visibilityHandler
     );
 
-    // Pemeriksaan waktu otomatis
+    // Pemeriksaan otomatis setiap detik
     this.idleTimer = setInterval(() => {
       this.checkIdleTimeout();
     }, this.CHECK_INTERVAL);
 
-    // Periksa langsung saat monitor dimulai
     this.checkIdleTimeout();
   },
 
@@ -331,8 +366,6 @@ const Auth = {
     this.stopIdleMonitor();
     this.clearSession();
 
-    // Jika di dalam iframe, arahkan jendela utama
-    // ke halaman login
     if (window.top !== window.self) {
       window.top.location.href = 'index.html';
     } else {
@@ -345,7 +378,14 @@ const Auth = {
 // AKTIFKAN PEMANTAUAN SAAT HALAMAN DIBUKA
 // ============================================
 document.addEventListener('DOMContentLoaded', () => {
-  if (Auth.isLoggedIn()) {
+  if (!Auth.isLoggedIn()) return;
+
+  const beradaDiIframe = window.top !== window.self;
+  const memilikiIframeDashboard = !!document.getElementById('mainFrame');
+
+  // Dashboard utama tidak menjalankan monitor.
+  // Monitor dijalankan oleh halaman di dalam iframe.
+  if (beradaDiIframe || !memilikiIframeDashboard) {
     Auth.startIdleMonitor();
   }
 });
