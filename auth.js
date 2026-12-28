@@ -4,8 +4,7 @@
 // ============================================
 
 const Auth = {
-  // IDLE_TIMEOUT: 15 * 60 * 1000,
-  IDLE_TIMEOUT: 2 * 1000,
+  IDLE_TIMEOUT: 3 * 60 * 1000,
   CHECK_INTERVAL: 1000,
   ACTIVITY_KEY: 'ABSENSI_LAST_ACTIVITY',
 
@@ -132,20 +131,29 @@ const Auth = {
   // AMBIL SWEETALERT2
   // ==========================================
   getSweetAlert() {
-    try {
-      if (window.Swal) {
-        return window.Swal;
-      }
-
-      if (window.top && window.top.Swal) {
-        return window.top.Swal;
-      }
-    } catch (e) {
-      console.error('SweetAlert2 tidak dapat diakses:', e);
+  try {
+    if (window.Swal && typeof window.Swal.fire === 'function') {
+      return window.Swal;
     }
 
-    return null;
-  },
+    if (window.parent &&
+        window.parent.Swal &&
+        typeof window.parent.Swal.fire === 'function') {
+      return window.parent.Swal;
+    }
+
+    if (window.top &&
+        window.top.Swal &&
+        typeof window.top.Swal.fire === 'function') {
+      return window.top.Swal;
+    }
+  } catch (e) {
+    console.error('Gagal mengakses SweetAlert2:', e);
+  }
+
+  console.error('SweetAlert2 tidak ditemukan pada halaman ini.');
+  return null;
+},
 
   // ==========================================
   // PERIKSA WAKTU TIDAK AKTIF
@@ -155,15 +163,13 @@ const Auth = {
       this.stopIdleMonitor();
       return;
     }
-
-    if (this.idleLogoutInProgress) {
-      return;
-    }
-
+  
+    if (this.idleLogoutInProgress) return;
+  
     const lastActivity = Number(
       localStorage.getItem(this.ACTIVITY_KEY) || 0
     );
-
+  
     if (!lastActivity) {
       localStorage.setItem(
         this.ACTIVITY_KEY,
@@ -171,26 +177,32 @@ const Auth = {
       );
       return;
     }
-
+  
     const idleTime = Date.now() - lastActivity;
-
+  
+    // Tampilkan informasi pemeriksaan di Console
+    console.log(
+      'Idle:',
+      Math.floor(idleTime / 1000),
+      'detik dari batas',
+      Math.floor(this.IDLE_TIMEOUT / 1000),
+      'detik'
+    );
+  
     if (idleTime >= this.IDLE_TIMEOUT) {
       this.idleLogoutInProgress = true;
-
-      // Hentikan pemantauan agar dialog tidak berulang
       this.stopIdleMonitor();
-
+  
       const SwalInstance = this.getSweetAlert();
-
+  
       if (SwalInstance) {
         SwalInstance.fire({
           icon: 'warning',
           title: 'Sesi Berakhir',
           html: `
             <p>Anda tidak melakukan aktivitas selama
-            <b>15 menit</b>.</p>
-
-            <p class="mt-2 text-gray-500 text-sm">
+            <b>${Math.floor(this.IDLE_TIMEOUT / 60000)} menit.</b></p>
+            <p style="margin-top:10px;color:#6b7280;font-size:14px;">
               Demi keamanan, Anda harus login kembali.
             </p>
           `,
@@ -201,20 +213,16 @@ const Auth = {
         }).then(() => {
           this.logout();
         }).catch((error) => {
-          console.error('SweetAlert error:', error);
+          console.error('SweetAlert gagal:', error);
           this.logout();
         });
-
+  
       } else {
-        alert(
-          'Sesi berakhir karena tidak ada aktivitas selama 15 menit. Silakan login kembali.'
-        );
-
+        alert('Sesi berakhir. Silakan login kembali.');
         this.logout();
       }
     }
   },
-
   // ==========================================
   // MULAI PEMANTAUAN AKTIVITAS
   // ==========================================
