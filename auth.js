@@ -128,16 +128,17 @@ const Auth = {
   // ==========================================
   // PERIKSA WAKTU TIDAK AKTIF
   // ==========================================
+  
   checkIdleTimeout() {
     if (!this.isLoggedIn()) {
       this.stopIdleMonitor();
       return;
     }
-
+  
     const lastActivity = Number(
       localStorage.getItem(this.ACTIVITY_KEY) || 0
     );
-
+  
     if (!lastActivity) {
       localStorage.setItem(
         this.ACTIVITY_KEY,
@@ -145,19 +146,39 @@ const Auth = {
       );
       return;
     }
-
+  
     const idleTime = Date.now() - lastActivity;
-
+  
     if (idleTime >= this.IDLE_TIMEOUT) {
       this.stopIdleMonitor();
-
-      alert(
-        'Sesi login Anda telah berakhir karena tidak ada aktivitas selama 15 menit. Silakan login kembali.'
-      );
-
-      this.logout();
+  
+      // Tampilkan SweetAlert sebelum logout
+      if (window.Swal) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Sesi Berakhir',
+          html: `
+            <p>Anda tidak melakukan aktivitas selama <b>15 menit</b>.</p>
+            <p class="mt-2 text-gray-500 text-sm">
+              Demi keamanan, Anda harus login kembali.
+            </p>
+          `,
+          confirmButtonText: 'Login Kembali',
+          confirmButtonColor: '#2563eb',
+          allowOutsideClick: false,
+          allowEscapeKey: false
+        }).then(() => {
+          this.logout();
+        });
+      } else {
+        alert(
+          'Sesi berakhir karena tidak ada aktivitas selama 15 menit.'
+        );
+        this.logout();
+      }
     }
   },
+
 
   // ==========================================
   // MULAI PEMANTAUAN AKTIVITAS
