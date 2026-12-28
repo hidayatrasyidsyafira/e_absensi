@@ -1,0 +1,1004 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Koreksi Absensi — Absensi QR</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body class="bg-gray-50 min-h-screen p-4 md:p-6 pb-20">
+
+  <!-- HEADER -->
+  <div class="mb-6">
+    <h1 class="text-xl md:text-2xl font-bold text-gray-800">
+      Koreksi Absensi
+    </h1>
+    <p class="text-sm text-gray-500 mt-1">
+      Periksa dan koreksi status absensi siswa.
+    </p>
+  </div>
+
+  <!-- LOADING -->
+  <div id="loadingKoreksi" class="bg-white rounded-xl p-6 text-center shadow-sm">
+    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-3"></div>
+    <p class="text-sm text-gray-500">Memuat data absensi...</p>
+  </div>
+
+  <!-- KONTEN -->
+  <div id="kontenKoreksi" class="hidden space-y-6">
+
+    <!-- ========================================= -->
+    <!-- KOREKSI WALI KELAS -->
+    <!-- ========================================= -->
+    <section id="panelWaliKelas" class="hidden">
+
+      <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+
+        <div class="p-5 border-b border-gray-100">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h2 class="font-bold text-gray-800 text-lg">
+                Koreksi Absensi Wali Kelas
+              </h2>
+              <p class="text-sm text-gray-500 mt-1" id="infoWaliKelas">
+                Memuat kelas...
+              </p>
+            </div>
+
+            <button
+              onclick="loadWaliKelas(currentWaliKelas)"
+              class="text-sm bg-blue-50 text-blue-600 hover:bg-blue-100 px-3 py-2 rounded-lg font-semibold">
+              ↻ Muat Ulang
+            </button>
+          </div>
+
+          <p class="text-xs text-gray-500 mt-3">
+            Tanggal:
+            <span id="tanggalWaliKelas" class="font-semibold text-gray-700">-</span>
+          </p>
+        </div>
+
+        <!-- RINGKASAN -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 p-4">
+
+          <div class="bg-blue-50 rounded-xl p-3">
+            <p class="text-xs text-blue-600">Total Siswa</p>
+            <p class="text-2xl font-bold text-blue-700" id="wkTotal">0</p>
+          </div>
+
+          <div class="bg-green-50 rounded-xl p-3">
+            <p class="text-xs text-green-600">Hadir</p>
+            <p class="text-2xl font-bold text-green-700" id="wkHadir">0</p>
+          </div>
+
+          <div class="bg-yellow-50 rounded-xl p-3">
+            <p class="text-xs text-yellow-600">Izin / Sakit</p>
+            <p class="text-2xl font-bold text-yellow-700" id="wkIzin">0</p>
+          </div>
+
+          <div class="bg-red-50 rounded-xl p-3">
+            <p class="text-xs text-red-600">Alpha</p>
+            <p class="text-2xl font-bold text-red-700" id="wkAlpha">0</p>
+          </div>
+
+        </div>
+
+        <div class="px-4 pb-4">
+          <div id="statusFinalisasiWali"
+               class="mb-3 text-sm rounded-lg p-3 bg-gray-50 text-gray-600">
+          </div>
+
+          <div id="listWaliKelas" class="space-y-3">
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ========================================= -->
+    <!-- KOREKSI KELAS DIAJAR -->
+    <!-- ========================================= -->
+    <section id="panelKelasDiajar">
+
+      <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+
+        <div class="p-5 border-b border-gray-100">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h2 class="font-bold text-gray-800 text-lg">
+                Koreksi Absensi Kelas Diajar
+              </h2>
+              <p class="text-sm text-gray-500 mt-1">
+                Koreksi siswa yang belum diproses status absensinya.
+              </p>
+            </div>
+
+            <button
+              onclick="loadKelasDiajar()"
+              class="text-sm bg-blue-50 text-blue-600 hover:bg-blue-100 px-3 py-2 rounded-lg font-semibold">
+              ↻ Muat Ulang
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4">
+
+          <div id="kdEmpty"
+               class="hidden text-center py-8 text-gray-500 text-sm">
+            Tidak ada data jadwal mengajar.
+          </div>
+
+          <div id="kdContent" class="hidden">
+
+            <label class="block text-sm font-semibold text-gray-700 mb-2">
+              Pilih Jadwal / Mata Pelajaran
+            </label>
+
+            <select
+              id="selectSesiDiajar"
+              onchange="renderSesiDiajar(this.value)"
+              class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none mb-4">
+            </select>
+
+            <div class="bg-blue-50 rounded-xl p-4 mb-4">
+              <p class="font-bold text-blue-800" id="kdMapelKelas">-</p>
+              <p class="text-sm text-blue-700 mt-1" id="kdJamInfo">-</p>
+              <p class="text-xs mt-2 text-blue-600" id="kdStatusSesi">-</p>
+            </div>
+
+            <!-- RINGKASAN -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+
+              <div class="bg-gray-50 rounded-xl p-3">
+                <p class="text-xs text-gray-500">Total</p>
+                <p class="text-xl font-bold text-gray-800" id="kdTotal">0</p>
+              </div>
+
+              <div class="bg-green-50 rounded-xl p-3">
+                <p class="text-xs text-green-600">Hadir</p>
+                <p class="text-xl font-bold text-green-700" id="kdHadir">0</p>
+              </div>
+
+              <div class="bg-yellow-50 rounded-xl p-3">
+                <p class="text-xs text-yellow-600">Izin / Sakit</p>
+                <p class="text-xl font-bold text-yellow-700" id="kdIzin">0</p>
+              </div>
+
+              <div class="bg-red-50 rounded-xl p-3">
+                <p class="text-xs text-red-600">Alpha</p>
+                <p class="text-xl font-bold text-red-700" id="kdAlpha">0</p>
+              </div>
+
+            </div>
+
+            <div id="listKelasDiajar" class="space-y-3">
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+
+  <!-- ========================================= -->
+  <!-- MODAL KOREKSI WALI KELAS -->
+  <!-- ========================================= -->
+  <div id="koreksiModal"
+       class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-5">
+
+      <h3 class="text-lg font-bold text-gray-800 mb-1">
+        Koreksi Absensi Siswa
+      </h3>
+
+      <p class="text-sm text-gray-500 mb-4" id="koreksiNama">-</p>
+
+      <label class="block text-sm font-semibold mb-1">
+        Status Baru
+      </label>
+
+      <select id="koreksiStatus"
+              class="w-full border rounded-lg p-3 mb-4 text-sm">
+        <option value="hadir">Hadir</option>
+        <option value="terlambat">Terlambat</option>
+        <option value="izin">Izin</option>
+        <option value="sakit">Sakit</option>
+        <option value="alfa">Alfa</option>
+      </select>
+
+      <label class="block text-sm font-semibold mb-1">
+        Alasan Koreksi
+      </label>
+
+      <textarea
+        id="koreksiAlasan"
+        rows="3"
+        class="w-full border rounded-lg p-3 text-sm mb-4"
+        placeholder="Masukkan alasan koreksi..."></textarea>
+
+      <div class="flex justify-end gap-2">
+        <button onclick="tutupModalKoreksi()"
+                class="px-4 py-2 rounded-lg bg-gray-100 text-gray-600 text-sm font-semibold">
+          Batal
+        </button>
+
+        <button id="btnSimpanKoreksi"
+                onclick="submitKoreksi()"
+                class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">
+          Simpan
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ========================================= -->
+  <!-- MODAL KOREKSI MAPEL -->
+  <!-- ========================================= -->
+  <div id="koreksiMapelModal"
+       class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-5">
+
+      <h3 class="text-lg font-bold text-gray-800 mb-1">
+        Koreksi Absensi Mata Pelajaran
+      </h3>
+
+      <p class="text-sm text-gray-500 mb-4" id="koreksiMapelNama">-</p>
+
+      <label class="block text-sm font-semibold mb-1">
+        Status Baru
+      </label>
+
+      <select id="koreksiMapelStatus"
+              class="w-full border rounded-lg p-3 mb-4 text-sm">
+        <option value="hadir">Hadir</option>
+        <option value="terlambat">Terlambat</option>
+        <option value="izin">Izin</option>
+        <option value="sakit">Sakit</option>
+        <option value="alfa">Alfa</option>
+      </select>
+
+      <label class="block text-sm font-semibold mb-1">
+        Alasan Koreksi
+      </label>
+
+      <textarea
+        id="koreksiMapelAlasan"
+        rows="3"
+        class="w-full border rounded-lg p-3 text-sm mb-4"
+        placeholder="Masukkan alasan koreksi..."></textarea>
+
+      <div class="flex justify-end gap-2">
+        <button onclick="tutupModalKoreksiMapel()"
+                class="px-4 py-2 rounded-lg bg-gray-100 text-gray-600 text-sm font-semibold">
+          Batal
+        </button>
+
+        <button id="btnSimpanKoreksiMapel"
+                onclick="submitKoreksiMapel()"
+                class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">
+          Simpan
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- SCRIPTS -->
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script src="auth.js"></script>
+
+  <script>
+    // ============================================
+    // VARIABEL GLOBAL
+    // ============================================
+
+    let koreksiUserId = null;
+
+    let koreksiMapelSesiId = null;
+    let koreksiMapelUserId = null;
+    let koreksiMapelJadwal = null;
+
+    let rekapKelasDiajarList = [];
+    let currentWaliKelas = '';
+
+    let daftarSiswaWali = [];
+
+    // ============================================
+    // VALIDASI LOGIN DAN ROLE
+    // ============================================
+
+    const userKoreksi = Auth.getUser();
+
+    if (!Auth.isLoggedIn() || !userKoreksi) {
+      window.location.href = 'index.html';
+    } else if (
+      String(userKoreksi.role || '').toLowerCase() !== 'guru'
+    ) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Akses Ditolak',
+        text: 'Halaman ini hanya dapat diakses oleh Guru.'
+      }).then(() => {
+        window.location.href = 'home.html';
+      });
+    } else {
+      mulaiHalamanKoreksi();
+    }
+
+
+    // ============================================
+    // FUNGSI BANTU
+    // ============================================
+
+    function escapeHTML(value) {
+      return String(value ?? '').replace(
+        /[&<>"']/g,
+        char => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        })[char]
+      );
+    }
+
+    function formatTanggalKoreksi(str) {
+      if (!str) return '-';
+
+      const tanggal = new Date(str);
+
+      if (isNaN(tanggal.getTime())) return str;
+
+      return tanggal.toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+      });
+    }
+
+    function getTokenKoreksi() {
+      return Auth.getToken();
+    }
+
+    function mulaiHalamanKoreksi() {
+      document.getElementById('loadingKoreksi').classList.add('hidden');
+      document.getElementById('kontenKoreksi').classList.remove('hidden');
+
+      // Tampilkan bagian wali kelas jika akun memiliki kelas wali.
+      const kelasWali = String(
+        userKoreksi.wali_kelas || ''
+      ).trim();
+
+      if (kelasWali) {
+        currentWaliKelas = kelasWali;
+        document.getElementById('panelWaliKelas').classList.remove('hidden');
+        loadWaliKelas(kelasWali);
+      }
+
+      loadKelasDiajar();
+    }
+
+
+    // ============================================
+    // KOREKSI WALI KELAS
+    // ============================================
+
+    async function loadWaliKelas(kelas) {
+      if (!kelas) return;
+
+      currentWaliKelas = kelas;
+
+      const list = document.getElementById('listWaliKelas');
+
+      list.innerHTML = `
+        <div class="text-center py-6 text-sm text-gray-500">
+          Memuat data siswa...
+        </div>
+      `;
+
+      try {
+        const res = await API.post('getRekapWaliKelas', {
+          token: getTokenKoreksi(),
+          kelas: kelas
+        });
+
+        if (!res || !res.success || !res.data) {
+          throw new Error(res?.message || 'Gagal mengambil rekap wali kelas.');
+        }
+
+        const d = res.data;
+
+        document.getElementById('infoWaliKelas').textContent =
+          'Kelas Wali: ' + kelas;
+
+        document.getElementById('tanggalWaliKelas').textContent =
+          formatTanggalKoreksi(d.tanggal || d.tanggal_absensi || '');
+
+        // Ambil daftar siswa dari respons API.
+        daftarSiswaWali =
+          d.detail ||
+          d.siswa ||
+          d.data ||
+          [];
+
+        if (!Array.isArray(daftarSiswaWali)) {
+          daftarSiswaWali = [];
+        }
+
+        const finalized = !!d.finalized;
+
+        document.getElementById('statusFinalisasiWali').innerHTML =
+          finalized
+            ? `<span class="text-green-700 font-semibold">✓ Absensi sudah difinalisasi.</span>
+               <span class="text-gray-600">Status siswa dapat dikoreksi.</span>`
+            : `<span class="text-yellow-700 font-semibold">Belum difinalisasi.</span>
+               <span class="text-gray-600">Koreksi wali kelas belum tersedia.</span>`;
+
+        // Hitung ringkasan berdasarkan data siswa.
+        const total = daftarSiswaWali.length;
+
+        const hadir = daftarSiswaWali.filter(s =>
+          ['hadir', 'terlambat'].includes(
+            String(s.status || '').toLowerCase()
+          )
+        ).length;
+
+        const izin = daftarSiswaWali.filter(s =>
+          ['izin', 'sakit'].includes(
+            String(s.status || '').toLowerCase()
+          )
+        ).length;
+
+        const alpha = daftarSiswaWali.filter(s =>
+          ['alfa', 'alpha'].includes(
+            String(s.status || '').toLowerCase()
+          )
+        ).length;
+
+        document.getElementById('wkTotal').textContent =
+          d.total ?? total;
+
+        document.getElementById('wkHadir').textContent =
+          d.hadir ?? hadir;
+
+        document.getElementById('wkIzin').textContent =
+          d.izin ?? izin;
+
+        document.getElementById('wkAlpha').textContent =
+          d.alpha ?? d.alfa ?? alpha;
+
+        if (daftarSiswaWali.length === 0) {
+          list.innerHTML = `
+            <div class="text-center py-6 text-gray-500 text-sm">
+              Belum ada data siswa.
+            </div>
+          `;
+          return;
+        }
+
+        list.innerHTML = daftarSiswaWali.map((s, index) => {
+          const status = String(s.status || 'belum_absen').toLowerCase();
+
+          const badge = getBadgeStatus(status);
+
+          return `
+            <div class="border border-gray-100 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+
+              <div class="min-w-0 flex-1">
+                <p class="font-semibold text-gray-800 text-sm">
+                  ${escapeHTML(s.nama || '-')}
+                </p>
+
+                <p class="text-xs text-gray-500 mt-1">
+                  NISN: ${escapeHTML(s.nisn || '-')}
+                </p>
+
+                <div class="mt-2">
+                  <span class="px-2 py-1 rounded-full text-xs font-semibold ${badge.className}">
+                    ${badge.label}
+                  </span>
+                </div>
+              </div>
+
+              ${
+                finalized
+                  ? `<button
+                       onclick="openKoreksiModal(${index})"
+                       class="bg-blue-50 hover:bg-blue-100 text-blue-600 px-3 py-2 rounded-lg text-xs font-semibold">
+                       ✏️ Koreksi
+                     </button>`
+                  : `<span class="text-xs text-gray-400">
+                       Menunggu finalisasi
+                     </span>`
+              }
+
+            </div>
+          `;
+        }).join('');
+
+      } catch (error) {
+        console.error('Gagal memuat wali kelas:', error);
+
+        list.innerHTML = `
+          <div class="text-center py-6 text-red-500 text-sm">
+            ${escapeHTML(error.message || 'Gagal memuat data wali kelas.')}
+          </div>
+        `;
+      }
+    }
+
+
+    function getBadgeStatus(status) {
+      const daftar = {
+        hadir: {
+          label: 'Hadir',
+          className: 'bg-green-100 text-green-700'
+        },
+        terlambat: {
+          label: 'Terlambat',
+          className: 'bg-orange-100 text-orange-700'
+        },
+        izin: {
+          label: 'Izin',
+          className: 'bg-yellow-100 text-yellow-700'
+        },
+        sakit: {
+          label: 'Sakit',
+          className: 'bg-yellow-100 text-yellow-700'
+        },
+        alfa: {
+          label: 'Alfa',
+          className: 'bg-red-100 text-red-700'
+        },
+        alpha: {
+          label: 'Alfa',
+          className: 'bg-red-100 text-red-700'
+        },
+        pending: {
+          label: 'Pending',
+          className: 'bg-orange-100 text-orange-700'
+        },
+        belum_absen: {
+          label: 'Belum Absen',
+          className: 'bg-gray-100 text-gray-600'
+        }
+      };
+
+      return daftar[status] || {
+        label: status,
+        className: 'bg-gray-100 text-gray-600'
+      };
+    }
+
+
+    function openKoreksiModal(index) {
+      const siswa = daftarSiswaWali[index];
+
+      if (!siswa || !siswa.user_id) {
+        Swal.fire('Data tidak valid', 'User ID siswa tidak ditemukan.', 'error');
+        return;
+      }
+
+      koreksiUserId = siswa.user_id;
+
+      document.getElementById('koreksiNama').textContent =
+        siswa.nama || '-';
+
+      let status = String(siswa.status || 'hadir').toLowerCase();
+
+      if (status === 'alpha') status = 'alfa';
+
+      if (![
+        'hadir',
+        'terlambat',
+        'izin',
+        'sakit',
+        'alfa'
+      ].includes(status)) {
+        status = 'hadir';
+      }
+
+      document.getElementById('koreksiStatus').value = status;
+      document.getElementById('koreksiAlasan').value = '';
+
+      const modal = document.getElementById('koreksiModal');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+
+    function tutupModalKoreksi() {
+      const modal = document.getElementById('koreksiModal');
+
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+
+      koreksiUserId = null;
+    }
+
+
+    async function submitKoreksi() {
+      const alasan = document.getElementById('koreksiAlasan').value.trim();
+      const statusBaru = document.getElementById('koreksiStatus').value;
+
+      if (!koreksiUserId) {
+        Swal.fire('Gagal', 'Data siswa tidak ditemukan.', 'error');
+        return;
+      }
+
+      if (!alasan) {
+        Swal.fire('Perhatian', 'Alasan koreksi wajib diisi.', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('btnSimpanKoreksi');
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        const res = await API.post('koreksiStatusFinal', {
+          token: getTokenKoreksi(),
+          user_id: koreksiUserId,
+          status_baru: statusBaru,
+          alasan: alasan
+        });
+
+        if (!res || !res.success) {
+          throw new Error(res?.message || 'Gagal menyimpan koreksi.');
+        }
+
+        tutupModalKoreksi();
+
+        await Swal.fire({
+          icon: 'success',
+          title: 'Berhasil',
+          text: res.message || 'Status absensi berhasil dikoreksi.'
+        });
+
+        await loadWaliKelas(currentWaliKelas);
+
+      } catch (error) {
+        console.error('Koreksi wali kelas:', error);
+
+        Swal.fire(
+          'Gagal',
+          error.message || 'Terjadi kesalahan saat menyimpan koreksi.',
+          'error'
+        );
+
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan';
+      }
+    }
+
+
+    // ============================================
+    // KOREKSI KELAS DIAJAR
+    // ============================================
+
+    async function loadKelasDiajar() {
+      const empty = document.getElementById('kdEmpty');
+      const content = document.getElementById('kdContent');
+
+      content.classList.add('hidden');
+      empty.classList.remove('hidden');
+
+      empty.innerHTML = `
+        <div class="py-4">
+          <div class="animate-spin rounded-full h-7 w-7 border-b-2 border-blue-600 mx-auto mb-3"></div>
+          Memuat jadwal mengajar...
+        </div>
+      `;
+
+      try {
+        const res = await API.post('getRekapKelasDiajar', {
+          token: getTokenKoreksi()
+        });
+
+        if (!res || !res.success || !res.data) {
+          throw new Error(res?.message || 'Gagal mengambil data kelas diajar.');
+        }
+
+        rekapKelasDiajarList = res.data.jadwal || [];
+
+        if (!Array.isArray(rekapKelasDiajarList) ||
+            rekapKelasDiajarList.length === 0) {
+
+          empty.classList.remove('hidden');
+          empty.innerHTML = 'Tidak ada data jadwal mengajar.';
+          return;
+        }
+
+        const select = document.getElementById('selectSesiDiajar');
+
+        select.innerHTML = rekapKelasDiajarList.map((item, index) => {
+          const jam = item.jam_ke ? 'Jam ke-' + item.jam_ke : '';
+
+          const label = [
+            item.kelas || '',
+            item.mapel || item.mapel_nama || item.mapel_kode || '',
+            jam,
+            item.jam_mulai && item.jam_selesai
+              ? item.jam_mulai + ' - ' + item.jam_selesai
+              : ''
+          ].filter(Boolean).join(' | ');
+
+          return `
+            <option value="${index}">
+              ${escapeHTML(label || 'Jadwal ' + (index + 1))}
+            </option>
+          `;
+        }).join('');
+
+        empty.classList.add('hidden');
+        content.classList.remove('hidden');
+
+        let defaultIdx = rekapKelasDiajarList.findIndex(item =>
+          String(item.status || '').toLowerCase() === 'open'
+        );
+
+        if (defaultIdx < 0) {
+          defaultIdx = rekapKelasDiajarList.findIndex(item =>
+            String(item.status || '').toLowerCase() === 'waktunya_buka'
+          );
+        }
+
+        if (defaultIdx < 0) defaultIdx = 0;
+
+        select.value = String(defaultIdx);
+
+        renderSesiDiajar(defaultIdx);
+
+      } catch (error) {
+        console.error('Gagal memuat kelas diajar:', error);
+
+        empty.classList.remove('hidden');
+        empty.innerHTML = `
+          <span class="text-red-500">
+            ${escapeHTML(error.message || 'Gagal memuat jadwal mengajar.')}
+          </span>
+        `;
+      }
+    }
+
+
+    function renderSesiDiajar(idx) {
+      idx = Number(idx);
+
+      const item = rekapKelasDiajarList[idx];
+
+      if (!item) return;
+
+      const detail = item.detail || [];
+
+      const mapel = item.mapel ||
+                    item.mapel_nama ||
+                    item.mapel_kode ||
+                    '-';
+
+      document.getElementById('kdMapelKelas').textContent =
+        `${mapel} — ${item.kelas || '-'}`;
+
+      document.getElementById('kdJamInfo').textContent =
+        `Jam ke-${item.jam_ke || '-'} | ${item.jam_mulai || '-'} - ${item.jam_selesai || '-'}`;
+
+      document.getElementById('kdStatusSesi').textContent =
+        'Status sesi: ' + (item.status || '-');
+
+      // Ringkasan
+      const total = detail.length;
+
+      const hadir = detail.filter(s =>
+        ['hadir', 'terlambat'].includes(
+          String(s.status || '').toLowerCase()
+        )
+      ).length;
+
+      const izin = detail.filter(s =>
+        ['izin', 'sakit'].includes(
+          String(s.status || '').toLowerCase()
+        )
+      ).length;
+
+      const alpha = detail.filter(s =>
+        ['alfa', 'alpha'].includes(
+          String(s.status || '').toLowerCase()
+        )
+      ).length;
+
+      document.getElementById('kdTotal').textContent =
+        item.total ?? total;
+
+      document.getElementById('kdHadir').textContent =
+        item.hadir ?? hadir;
+
+      document.getElementById('kdIzin').textContent =
+        item.izin ?? izin;
+
+      document.getElementById('kdAlpha').textContent =
+        item.alpha ?? item.alfa ?? alpha;
+
+      const list = document.getElementById('listKelasDiajar');
+
+      if (detail.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-6 text-gray-500 text-sm">
+            Belum ada data siswa pada jadwal ini.
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = detail.map((s, index) => {
+        const status = String(s.status || 'belum_absen').toLowerCase();
+        const badge = getBadgeStatus(status);
+
+        return `
+          <div class="border border-gray-100 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+
+            <div class="min-w-0 flex-1">
+              <p class="font-semibold text-gray-800 text-sm">
+                ${escapeHTML(s.nama || '-')}
+              </p>
+
+              <p class="text-xs text-gray-500 mt-1">
+                NISN: ${escapeHTML(s.nisn || '-')}
+              </p>
+
+              <div class="mt-2">
+                <span class="px-2 py-1 rounded-full text-xs font-semibold ${badge.className}">
+                  ${badge.label}
+                </span>
+              </div>
+            </div>
+
+            ${
+              status === 'pending'
+                ? `<button
+                     onclick="openKoreksiMapelModal(${idx}, ${index})"
+                     class="bg-blue-50 hover:bg-blue-100 text-blue-600 px-3 py-2 rounded-lg text-xs font-semibold">
+                     ✏️ Koreksi
+                   </button>`
+                : ''
+            }
+
+          </div>
+        `;
+      }).join('');
+    }
+
+
+    function openKoreksiMapelModal(jadwalIndex, siswaIndex) {
+      const item = rekapKelasDiajarList[jadwalIndex];
+      const siswa = item?.detail?.[siswaIndex];
+
+      if (!item || !siswa || !siswa.user_id) {
+        Swal.fire('Data tidak valid', 'User ID siswa tidak ditemukan.', 'error');
+        return;
+      }
+
+      koreksiMapelSesiId = item.sesi_id || null;
+      koreksiMapelUserId = siswa.user_id;
+
+      koreksiMapelJadwal = {
+        jadwal_id: item.jadwal_id || item.id || '',
+        kelas: item.kelas || '',
+        mapel: item.mapel_kode || item.mapel || item.mapel_nama || '',
+        jam_ke: item.jam_ke || '',
+        jam_mulai: item.jam_mulai || '',
+        jam_selesai: item.jam_selesai || ''
+      };
+
+      document.getElementById('koreksiMapelNama').textContent =
+        siswa.nama || '-';
+
+      document.getElementById('koreksiMapelStatus').value = 'hadir';
+      document.getElementById('koreksiMapelAlasan').value = '';
+
+      const modal = document.getElementById('koreksiMapelModal');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+
+    function tutupModalKoreksiMapel() {
+      const modal = document.getElementById('koreksiMapelModal');
+
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+
+      koreksiMapelSesiId = null;
+      koreksiMapelUserId = null;
+      koreksiMapelJadwal = null;
+    }
+
+
+    async function submitKoreksiMapel() {
+      const alasan = document.getElementById('koreksiMapelAlasan').value.trim();
+      const statusBaru = document.getElementById('koreksiMapelStatus').value;
+
+      if (!koreksiMapelUserId || !koreksiMapelJadwal) {
+        Swal.fire('Gagal', 'Data siswa atau jadwal tidak ditemukan.', 'error');
+        return;
+      }
+
+      if (!alasan) {
+        Swal.fire('Perhatian', 'Alasan koreksi wajib diisi.', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('btnSimpanKoreksiMapel');
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        const res = await API.post('koreksiStatusMapel', {
+          token: getTokenKoreksi(),
+
+          sesi_id: koreksiMapelSesiId || '',
+          user_id: koreksiMapelUserId,
+
+          status_baru: statusBaru,
+          alasan: alasan,
+
+          jadwal_id: koreksiMapelJadwal.jadwal_id,
+          kelas: koreksiMapelJadwal.kelas,
+          mapel: koreksiMapelJadwal.mapel,
+          jam_ke: koreksiMapelJadwal.jam_ke,
+          jam_mulai: koreksiMapelJadwal.jam_mulai,
+          jam_selesai: koreksiMapelJadwal.jam_selesai
+        });
+
+        if (!res || !res.success) {
+          throw new Error(res?.message || 'Gagal menyimpan koreksi.');
+        }
+
+        tutupModalKoreksiMapel();
+
+        await Swal.fire({
+          icon: 'success',
+          title: 'Berhasil',
+          text: res.message || 'Status absensi berhasil dikoreksi.'
+        });
+
+        await loadKelasDiajar();
+
+      } catch (error) {
+        console.error('Koreksi kelas diajar:', error);
+
+        Swal.fire(
+          'Gagal',
+          error.message || 'Terjadi kesalahan saat menyimpan koreksi.',
+          'error'
+        );
+
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan';
+      }
+    }
+
+  </script>
+
+</body>
+</html>
