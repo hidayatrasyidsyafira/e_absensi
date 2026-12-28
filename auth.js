@@ -4,7 +4,7 @@
 // ============================================
 
 const Auth = {
-  IDLE_TIMEOUT: 3 * 60 * 1000,
+  IDLE_TIMEOUT: 15 * 60 * 1000,
   CHECK_INTERVAL: 1000,
   ACTIVITY_KEY: 'ABSENSI_LAST_ACTIVITY',
 
