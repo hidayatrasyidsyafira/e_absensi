@@ -1373,57 +1373,112 @@
       }).join('');
     }
 
-    function openKoreksiModal(userId, nama, statusSekarang) {
-      koreksiUserId = userId;
+    
+function openKoreksiModal(userId, nama, statusSekarang) {
+  koreksiUserId = userId;
 
-      document.getElementById('koreksiNama').textContent = nama;
+  document.getElementById('koreksiNama').textContent = nama;
 
-      const sel = document.getElementById('koreksiStatus');
+  const sel = document.getElementById('koreksiStatus');
 
-      let st = String(statusSekarang || 'hadir').toLowerCase();
+  let st = String(statusSekarang || 'hadir')
+    .trim()
+    .toLowerCase();
 
-      if (st === 'alpha') st = 'alfa';
-      if (st === 'belum_absen' || st === 'hadir') st = 'hadir';
+  if (st === 'alpha') st = 'alfa';
+  if (st === 'belum_absen' || st === 'hadir') st = 'hadir';
 
-      sel.value = st;
+  sel.value = st;
 
-      document.getElementById('koreksiAlasan').value = '';
+  document.getElementById('koreksiAlasan').value = '';
 
-      document.getElementById('koreksiModal').classList.remove('hidden');
+  document.getElementById('koreksiModal').classList.remove('hidden');
+}
+
+function closeKoreksiModal() {
+  document.getElementById('koreksiModal').classList.add('hidden');
+  koreksiUserId = null;
+}
+
+async function submitKoreksi() {
+  const status_baru = document.getElementById('koreksiStatus').value;
+  const alasan = document.getElementById('koreksiAlasan').value.trim();
+
+  if (!alasan) {
+    Swal.fire({
+      icon: 'warning',
+      title: 'Alasan Wajib Diisi',
+      text: 'Silakan masukkan alasan koreksi terlebih dahulu.',
+      confirmButtonText: 'OK'
+    });
+    return;
+  }
+
+  if (!koreksiUserId) {
+    Swal.fire({
+      icon: 'error',
+      title: 'Gagal',
+      text: 'Data siswa tidak ditemukan.',
+      confirmButtonText: 'OK'
+    });
+    return;
+  }
+
+  // Tampilkan loading
+  Swal.fire({
+    title: 'Menyimpan Koreksi...',
+    text: 'Mohon tunggu sebentar.',
+    allowOutsideClick: false,
+    allowEscapeKey: false,
+    didOpen: () => {
+      Swal.showLoading();
     }
+  });
 
-    function closeKoreksiModal() {
-      document.getElementById('koreksiModal').classList.add('hidden');
-      koreksiUserId = null;
-    }
+  try {
+    const res = await API.post('koreksiStatusFinal', {
+      token: Auth.getToken(),
+      user_id: koreksiUserId,
+      status_baru: status_baru,
+      alasan: alasan
+    });
 
-    async function submitKoreksi() {
-      const status_baru = document.getElementById('koreksiStatus').value;
-      const alasan = document.getElementById('koreksiAlasan').value.trim();
+    if (res && res.success) {
+      closeKoreksiModal();
 
-      if (!alasan) {
-        alert('Alasan koreksi wajib diisi.');
-        return;
-      }
-
-      const res = await API.post('koreksiStatusFinal', {
-        token: Auth.getToken(),
-        user_id: koreksiUserId,
-        status_baru: status_baru,
-        alasan: alasan
+      // Tampilkan notifikasi berhasil
+      await Swal.fire({
+        icon: 'success',
+        title: 'Koreksi Berhasil',
+        text: 'Koreksi absensi berhasil disimpan.',
+        confirmButtonText: 'OK'
       });
 
-      if (res.success) {
-        closeKoreksiModal();
-
-        if (currentWaliKelas) {
-          loadWaliKelas(currentWaliKelas);
-        }
-
-      } else {
-        alert('Gagal: ' + res.message);
+      // Muat ulang rekap setelah notifikasi ditutup
+      if (currentWaliKelas) {
+        await loadWaliKelas(currentWaliKelas);
       }
+
+    } else {
+      Swal.fire({
+        icon: 'error',
+        title: 'Koreksi Gagal',
+        text: (res && res.message)
+          ? res.message
+          : 'Koreksi absensi gagal disimpan.',
+        confirmButtonText: 'OK'
+      });
     }
+
+  } catch (err) {
+    Swal.fire({
+      icon: 'error',
+      title: 'Terjadi Kesalahan',
+      text: err.message || 'Tidak dapat menyimpan koreksi.',
+      confirmButtonText: 'OK'
+    });
+  }
+}
 
     // ==========================================
     // TAB SISWA
