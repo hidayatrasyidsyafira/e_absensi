@@ -152,6 +152,37 @@
             </div>
 
             <div id="kdContent" class="flex-1 flex flex-col">
+              <!-- PERINGATAN BATAS WAKTU KOREKSI -->
+              <div id="peringatanBatasKoreksi"
+                   class="mb-3 bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+              
+                <div class="flex items-center gap-2 mb-1">
+                  <svg class="w-5 h-5 text-yellow-600"
+                       fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z">
+                    </path>
+                  </svg>
+              
+                  <span class="text-xs font-bold text-yellow-800">
+                    BATAS WAKTU KOREKSI ABSENSI
+                  </span>
+                </div>
+              
+                <div id="waktuSisaKoreksi"
+                     class="text-xl font-bold text-yellow-700">
+                  Menghitung...
+                </div>
+              
+                <p id="keteranganSisaKoreksi"
+                   class="text-[11px] text-yellow-700 mt-1">
+                  Guru dapat melakukan koreksi sampai pukul 09.00 WITA.
+                </p>
+              </div>
+              <!-- BATAS PERINGATAN BATAS WAKTU KOREKSI -->
+
+              
               <div class="mb-3">
                 <label class="block text-[10px] font-bold uppercase text-gray-500 mb-1">Pilih Sesi / Kelas Hari Ini</label>
                 <select id="selectSesiDiajar" class="w-full px-3 py-2 border rounded-lg text-sm bg-gray-50 font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
@@ -907,6 +938,132 @@
 
       renderSesiDiajar(defaultIdx);
     }
+
+    // ==========================================
+// HITUNG MUNDUR BATAS KOREKSI GURU
+// BATAS SEMENTARA: 09.00 WITA
+// ==========================================
+
+let timerBatasKoreksi = null;
+
+function getWaktuWITA() {
+  const sekarang = new Date();
+
+  const bagian = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Makassar',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23'
+  }).formatToParts(sekarang);
+
+  const hasil = {};
+
+  bagian.forEach(p => {
+    if (p.type !== 'literal') {
+      hasil[p.type] = Number(p.value);
+    }
+  });
+
+  return hasil;
+}
+
+function mulaiHitungMundurKoreksi() {
+  const user = getAuthUserSafe();
+
+  const panel = document.getElementById('peringatanBatasKoreksi');
+
+  if (!panel) return;
+
+  // Hanya untuk guru
+  if (!user || String(user.role).toLowerCase() !== 'guru') {
+    panel.classList.add('hidden');
+    return;
+  }
+
+  panel.classList.remove('hidden');
+  mulaiHitungMundurKoreksi();
+  
+  // Hentikan timer sebelumnya jika ada
+  if (timerBatasKoreksi) {
+    clearInterval(timerBatasKoreksi);
+  }
+
+  function perbaruiWaktu() {
+    const sekarang = getWaktuWITA();
+
+    const sekarangUTC = Date.UTC(
+      sekarang.year,
+      sekarang.month - 1,
+      sekarang.day,
+      sekarang.hour,
+      sekarang.minute,
+      sekarang.second
+    );
+
+    // Batas pukul 09.00 WITA hari ini
+    const batasUTC = Date.UTC(
+      sekarang.year,
+      sekarang.month - 1,
+      sekarang.day,
+      9, 0, 0
+    );
+
+    const selisih = batasUTC - sekarangUTC;
+
+    const tampilan = document.getElementById('waktuSisaKoreksi');
+    const keterangan = document.getElementById('keteranganSisaKoreksi');
+
+    if (!tampilan || !keterangan) return;
+
+    if (selisih <= 0) {
+      tampilan.textContent = 'WAKTU KOREKSI HABIS';
+
+      tampilan.className = 'text-xl font-bold text-red-600';
+
+      panel.className =
+        'mb-3 bg-red-50 border border-red-200 rounded-lg p-3';
+
+      keterangan.textContent =
+        'Masa koreksi guru telah berakhir. Batas koreksi pukul 09.00 WITA.';
+
+      clearInterval(timerBatasKoreksi);
+      timerBatasKoreksi = null;
+
+      return;
+    }
+
+    const totalDetik = Math.floor(selisih / 1000);
+
+    const jam = Math.floor(totalDetik / 3600);
+    const menit = Math.floor((totalDetik % 3600) / 60);
+    const detik = totalDetik % 60;
+
+    tampilan.textContent =
+      `${String(jam).padStart(2, '0')} jam ` +
+      `${String(menit).padStart(2, '0')} menit ` +
+      `${String(detik).padStart(2, '0')} detik`;
+
+    tampilan.className = 'text-xl font-bold text-yellow-700';
+
+    panel.className =
+      'mb-3 bg-yellow-50 border border-yellow-200 rounded-lg p-3';
+
+    keterangan.textContent =
+      'Segera selesaikan koreksi absensi sebelum pukul 09.00 WITA.';
+  }
+
+  perbaruiWaktu();
+
+  timerBatasKoreksi = setInterval(perbaruiWaktu, 1000);
+}
+
+
+    
+    
 
     function renderSesiDiajar(idx) {
       const item = rekapKelasDiajarList[idx];
