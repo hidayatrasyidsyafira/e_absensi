@@ -153,30 +153,16 @@
 
             <div id="kdContent" class="flex-1 flex flex-col">
               <!-- PERINGATAN BATAS WAKTU KOREKSI -->
-              <div id="peringatanBatasKoreksi"
-                   class="mb-3 bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-              
-                <div class="flex items-center gap-2 mb-1">
-                  <svg class="w-5 h-5 text-yellow-600"
-                       fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                          stroke-width="2"
-                          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z">
-                    </path>
-                  </svg>
-              
-                  <span class="text-xs font-bold text-yellow-800">
-                    BATAS WAKTU KOREKSI ABSENSI
-                  </span>
+              <div id="peringatanBatasKoreksi" class="mb-3">
+                <div class="text-xs font-bold text-yellow-700">
+                  BATAS WAKTU KOREKSI ABSENSI
                 </div>
-              
-                <div id="waktuSisaKoreksi"
-                     class="text-xl font-bold text-yellow-700">
+
+                <div id="waktuSisaKoreksi" class="text-xl font-bold text-yellow-700">
                   Menghitung...
                 </div>
-              
-                <p id="keteranganSisaKoreksi"
-                   class="text-[11px] text-yellow-700 mt-1">
+
+                <p id="keteranganSisaKoreksi" class="text-[11px] text-gray-500">
                   Guru dapat melakukan koreksi sampai pukul 09.00 WITA.
                 </p>
               </div>
@@ -863,6 +849,9 @@
 
       panel.classList.remove('hidden');
 
+      // Jalankan hitung mundur batas koreksi untuk akun guru.
+      mulaiHitungMundurKoreksi();
+
       const today = new Date();
 
       document.getElementById('tanggalKelasDiajar').textContent =
@@ -985,8 +974,7 @@ function mulaiHitungMundurKoreksi() {
   }
 
   panel.classList.remove('hidden');
-  mulaiHitungMundurKoreksi();
-  
+
   // Hentikan timer sebelumnya jika ada
   if (timerBatasKoreksi) {
     clearInterval(timerBatasKoreksi);
@@ -1024,8 +1012,7 @@ function mulaiHitungMundurKoreksi() {
 
       tampilan.className = 'text-xl font-bold text-red-600';
 
-      panel.className =
-        'mb-3 bg-red-50 border border-red-200 rounded-lg p-3';
+      panel.className = 'mb-3';
 
       keterangan.textContent =
         'Masa koreksi guru telah berakhir. Batas koreksi pukul 09.00 WITA.';
@@ -1049,11 +1036,10 @@ function mulaiHitungMundurKoreksi() {
 
     tampilan.className = 'text-xl font-bold text-yellow-700';
 
-    panel.className =
-      'mb-3 bg-yellow-50 border border-yellow-200 rounded-lg p-3';
+    panel.className = 'mb-3';
 
     keterangan.textContent =
-      'Segera selesaikan koreksi absensi sebelum pukul 09.00 WITA.';
+      'Guru dapat melakukan koreksi sampai pukul 09.00 WITA.';
   }
 
   perbaruiWaktu();
