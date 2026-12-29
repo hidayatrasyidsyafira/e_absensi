@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -153,6 +152,7 @@
             </div>
 
             <div id="kdContent" class="flex-1 flex flex-col">
+              <!-- PERINGATAN BATAS WAKTU KOREKSI -->
               <div id="peringatanBatasKoreksi" class="mb-3">
                 <div class="text-xs font-bold text-yellow-700">
                   BATAS WAKTU KOREKSI ABSENSI
@@ -163,10 +163,12 @@
                 </div>
 
                 <p id="keteranganSisaKoreksi" class="text-[11px] text-gray-500">
-                  Guru dapat melakukan koreksi sampai pukul 21.00 WITA.
+                  Guru dapat melakukan koreksi sampai pukul 09.00 WITA.
                 </p>
               </div>
+              <!-- BATAS PERINGATAN BATAS WAKTU KOREKSI -->
 
+              
               <div class="mb-3">
                 <label class="block text-[10px] font-bold uppercase text-gray-500 mb-1">Pilih Sesi / Kelas Hari Ini</label>
                 <select id="selectSesiDiajar" class="w-full px-3 py-2 border rounded-lg text-sm bg-gray-50 font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
@@ -400,7 +402,6 @@
     // ============================================
     // FINALISASI HARIAN ADMIN
     // ============================================
-
     async function loadStatusFinalisasi() {
       const badge = document.getElementById('finalisasiBadge');
       const info = document.getElementById('finalisasiInfo');
@@ -521,6 +522,8 @@
           confirmButtonColor: '#2563eb'
         });
 
+        // Refresh seluruh halaman home.html setelah finalisasi berhasil.
+        // Karena home.html berada di dalam iframe, yang dimuat ulang hanya iframe ini.
         await new Promise(resolve => setTimeout(resolve, 300));
         window.location.reload();
         return;
@@ -617,6 +620,8 @@
           confirmButtonColor: '#2563eb'
         });
 
+        // Refresh seluruh halaman home.html setelah finalisasi dihapus.
+        // Karena home.html berada di dalam iframe, yang dimuat ulang hanya iframe ini.
         await new Promise(resolve => setTimeout(resolve, 300));
         window.location.reload();
         return;
@@ -652,7 +657,6 @@
     // ============================================
     // PEMUATAN DASHBOARD BERDASARKAN ROLE
     // ============================================
-
     window.addEventListener('DOMContentLoaded', async () => {
       const user = getAuthUserSafe();
 
@@ -838,7 +842,6 @@
     // ==========================================
     // KELAS DIAJAR
     // ==========================================
-
     async function loadKelasDiajar() {
       const panel = document.getElementById('panelKelasDiajar');
 
@@ -846,6 +849,7 @@
 
       panel.classList.remove('hidden');
 
+      // Jalankan hitung mundur batas koreksi untuk akun guru.
       mulaiHitungMundurKoreksi();
 
       const today = new Date();
@@ -928,12 +932,12 @@
     // HITUNG MUNDUR BATAS KOREKSI GURU
     // BATAS KOREKSI: 21.00 WITA
     // ==========================================
-
+    
     let timerBatasKoreksi = null;
-
+    
     function getWaktuWITA() {
       const sekarang = new Date();
-
+    
       const bagian = new Intl.DateTimeFormat('en-GB', {
         timeZone: 'Asia/Makassar',
         year: 'numeric',
@@ -944,44 +948,42 @@
         second: '2-digit',
         hourCycle: 'h23'
       }).formatToParts(sekarang);
-
+    
       const hasil = {};
-
+    
       bagian.forEach(p => {
         if (p.type !== 'literal') {
           hasil[p.type] = Number(p.value);
         }
       });
-
+    
       return hasil;
     }
-
-    function isBatasKoreksiLewat() {
-      const sekarang = getWaktuWITA();
-      return sekarang.hour >= 21;
-    }
-
+    
     function mulaiHitungMundurKoreksi() {
       const user = getAuthUserSafe();
+    
       const panel = document.getElementById('peringatanBatasKoreksi');
-
+    
       if (!panel) return;
-
+    
+      // Hanya untuk guru
       if (!user || String(user.role).toLowerCase() !== 'guru') {
         panel.classList.add('hidden');
         return;
       }
-
+    
       panel.classList.remove('hidden');
-
+    
+      // Hentikan timer sebelumnya jika ada
       if (timerBatasKoreksi) {
         clearInterval(timerBatasKoreksi);
         timerBatasKoreksi = null;
       }
-
+    
       function perbaruiWaktu() {
         const sekarang = getWaktuWITA();
-
+    
         const sekarangUTC = Date.UTC(
           sekarang.year,
           sekarang.month - 1,
@@ -990,67 +992,65 @@
           sekarang.minute,
           sekarang.second
         );
-
+    
+        // Batas pukul 21.00 WITA hari ini
         const batasUTC = Date.UTC(
           sekarang.year,
           sekarang.month - 1,
           sekarang.day,
           21, 0, 0
         );
-
+    
         const selisih = batasUTC - sekarangUTC;
-
+    
         const tampilan = document.getElementById('waktuSisaKoreksi');
         const keterangan = document.getElementById('keteranganSisaKoreksi');
-
+    
         if (!tampilan || !keterangan) return;
-
+    
         if (selisih <= 0) {
           tampilan.textContent = 'WAKTU KOREKSI HABIS';
+    
           tampilan.className = 'text-xl font-bold text-red-600';
-
+    
           panel.className = 'mb-3';
-
+    
           keterangan.textContent =
             'Masa koreksi guru telah berakhir. Batas koreksi pukul 21.00 WITA.';
-
+    
+          // Hilangkan seluruh tombol koreksi guru
           document.querySelectorAll('[data-koreksi-guru="1"]')
             .forEach(btn => btn.remove());
-
+    
           clearInterval(timerBatasKoreksi);
           timerBatasKoreksi = null;
-
+    
           return;
         }
-
+    
         const totalDetik = Math.floor(selisih / 1000);
-
+    
         const jam = Math.floor(totalDetik / 3600);
         const menit = Math.floor((totalDetik % 3600) / 60);
         const detik = totalDetik % 60;
-
+    
         tampilan.textContent =
           `${String(jam).padStart(2, '0')} jam ` +
           `${String(menit).padStart(2, '0')} menit ` +
           `${String(detik).padStart(2, '0')} detik`;
-
+    
         tampilan.className = 'text-xl font-bold text-yellow-700';
+    
         panel.className = 'mb-3';
-
+    
         keterangan.textContent =
           'Guru dapat melakukan koreksi sampai pukul 21.00 WITA.';
       }
-
+    
       perbaruiWaktu();
-
-      if (!isBatasKoreksiLewat()) {
-        timerBatasKoreksi = setInterval(perbaruiWaktu, 1000);
-      }
+    
+      timerBatasKoreksi = setInterval(perbaruiWaktu, 1000);
     }
-
-    // ==========================================
-    // RENDER SESI KELAS DIAJAR
-    // ==========================================
 
     function renderSesiDiajar(idx) {
       const item = rekapKelasDiajarList[idx];
@@ -1139,9 +1139,12 @@
           label = 'Belum Absen';
         }
 
-        const koreksiBtn = status === 'pending' && !isBatasKoreksiLewat()
+        /*
+         * Tombol koreksi tidak bergantung pada item.sesi_id.
+         * Data jadwal dikirim agar backend dapat membuat sesi jika belum ada.
+         */
+        const koreksiBtn = status === 'pending'
           ? `<button type="button"
-                data-koreksi-guru="1"
                 onclick="openKoreksiMapelModal(
                   '${escapeJsStr(item.sesi_id || '')}',
                   '${escapeJsStr(s.user_id)}',
@@ -1177,21 +1180,9 @@
     // ==========================================
     // KOREKSI ABSENSI MAPEL
     // ==========================================
-
     function openKoreksiMapelModal(
       sesiId, userId, nama, jadwalId, kelas, mapel, jamKe, jamMulai, jamSelesai
     ) {
-      if (isBatasKoreksiLewat()) {
-        Swal.fire({
-          icon: 'warning',
-          title: 'WAKTU KOREKSI HABIS',
-          text: 'Masa koreksi guru telah berakhir. Batas koreksi pukul 21.00 WITA.',
-          confirmButtonText: 'OK',
-          confirmButtonColor: '#2563eb'
-        });
-        return;
-      }
-
       if (!userId) {
         alert('Data siswa tidak lengkap.');
         return;
@@ -1226,19 +1217,6 @@
 
     async function submitKoreksiMapel() {
       const btn = document.getElementById('btnSimpanKoreksiMapel');
-
-      if (isBatasKoreksiLewat()) {
-        closeKoreksiMapelModal();
-
-        await Swal.fire({
-          icon: 'warning',
-          title: 'WAKTU KOREKSI HABIS',
-          text: 'Masa koreksi guru telah berakhir. Batas koreksi pukul 21.00 WITA.',
-          confirmButtonText: 'OK'
-        });
-
-        return;
-      }
 
       const status_baru = document.getElementById('koreksiMapelStatus').value;
       const alasan = document.getElementById('koreksiMapelAlasan').value.trim();
@@ -1306,7 +1284,6 @@
     // ==========================================
     // IZIN SISWA
     // ==========================================
-
     async function loadRiwayatIzinSiswa() {
       const res = await API.post('getIzin', {
         token: Auth.getToken()
@@ -1383,7 +1360,6 @@
     // ==========================================
     // PERSETUJUAN IZIN GURU
     // ==========================================
-
     async function loadPersetujuanIzin() {
       const res = await API.post('getIzin', {
         token: Auth.getToken()
@@ -1444,7 +1420,6 @@
     // ==========================================
     // WALI KELAS
     // ==========================================
-
     async function loadWaliKelas(kelas) {
       document.getElementById('panelWaliKelas').classList.remove('hidden');
       document.getElementById('infoWaliKelas').textContent = kelas;
@@ -1490,7 +1465,6 @@
       currentWaliKelas = kelas;
 
       const finalized = !!d.finalized;
-      const batasKoreksiLewat = isBatasKoreksiLewat();
 
       list.innerHTML = d.detail.map(s => {
         const st = String(s.status || '').toLowerCase();
@@ -1523,21 +1497,9 @@
           label = 'Belum Absen';
         }
 
-        const koreksiBtn = finalized && !batasKoreksiLewat
-          ? `<button
-               type="button"
-               data-koreksi-guru="1"
-               onclick="openKoreksiModal(
-                 '${escapeJsStr(s.user_id)}',
-                 '${escapeJsStr(s.nama)}',
-                 '${escapeJsStr(st)}'
-               )"
-               class="text-[10px] bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded font-semibold">
-               Koreksi
-             </button>`
-          : finalized
-            ? ''
-            : `<span class="text-[10px] text-gray-400 italic">Menunggu finalisasi</span>`;
+        const koreksiBtn = finalized
+          ? `<button onclick="openKoreksiModal('${escapeJsStr(s.user_id)}', '${escapeJsStr(s.nama)}', '${escapeJsStr(st)}')" class="text-[10px] bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded font-semibold">Koreksi</button>`
+          : `<span class="text-[10px] text-gray-400 italic">Menunggu finalisasi</span>`;
 
         return `
           <div class="flex justify-between items-center bg-gray-50 p-2 rounded border border-gray-100 gap-2">
@@ -1555,140 +1517,116 @@
       }).join('');
     }
 
-    // ==========================================
-    // KOREKSI STATUS FINAL WALI KELAS
-    // ==========================================
+    
+function openKoreksiModal(userId, nama, statusSekarang) {
+  koreksiUserId = userId;
 
-    function openKoreksiModal(userId, nama, statusSekarang) {
-      if (isBatasKoreksiLewat()) {
-        Swal.fire({
-          icon: 'warning',
-          title: 'WAKTU KOREKSI HABIS',
-          text: 'Masa koreksi guru telah berakhir. Batas koreksi pukul 21.00 WITA.',
-          confirmButtonText: 'OK'
-        });
-        return;
-      }
+  document.getElementById('koreksiNama').textContent = nama;
 
-      koreksiUserId = userId;
+  const sel = document.getElementById('koreksiStatus');
 
-      document.getElementById('koreksiNama').textContent = nama;
+  let st = String(statusSekarang || 'hadir')
+    .trim()
+    .toLowerCase();
 
-      const sel = document.getElementById('koreksiStatus');
+  if (st === 'alpha') st = 'alfa';
+  if (st === 'belum_absen' || st === 'hadir') st = 'hadir';
 
-      let st = String(statusSekarang || 'hadir')
-        .trim()
-        .toLowerCase();
+  sel.value = st;
 
-      if (st === 'alpha') st = 'alfa';
-      if (st === 'belum_absen' || st === 'hadir') st = 'hadir';
+  document.getElementById('koreksiAlasan').value = '';
 
-      sel.value = st;
+  document.getElementById('koreksiModal').classList.remove('hidden');
+}
 
-      document.getElementById('koreksiAlasan').value = '';
+function closeKoreksiModal() {
+  document.getElementById('koreksiModal').classList.add('hidden');
+  koreksiUserId = null;
+}
 
-      document.getElementById('koreksiModal').classList.remove('hidden');
+async function submitKoreksi() {
+  const status_baru = document.getElementById('koreksiStatus').value;
+  const alasan = document.getElementById('koreksiAlasan').value.trim();
+
+  if (!alasan) {
+    Swal.fire({
+      icon: 'warning',
+      title: 'Alasan Wajib Diisi',
+      text: 'Silakan masukkan alasan koreksi terlebih dahulu.',
+      confirmButtonText: 'OK'
+    });
+    return;
+  }
+
+  if (!koreksiUserId) {
+    Swal.fire({
+      icon: 'error',
+      title: 'Gagal',
+      text: 'Data siswa tidak ditemukan.',
+      confirmButtonText: 'OK'
+    });
+    return;
+  }
+
+  // Tampilkan loading
+  Swal.fire({
+    title: 'Menyimpan Koreksi...',
+    text: 'Mohon tunggu sebentar.',
+    allowOutsideClick: false,
+    allowEscapeKey: false,
+    didOpen: () => {
+      Swal.showLoading();
     }
+  });
 
-    function closeKoreksiModal() {
-      document.getElementById('koreksiModal').classList.add('hidden');
-      koreksiUserId = null;
-    }
+  try {
+    const res = await API.post('koreksiStatusFinal', {
+      token: Auth.getToken(),
+      user_id: koreksiUserId,
+      status_baru: status_baru,
+      alasan: alasan
+    });
 
-    async function submitKoreksi() {
-      if (isBatasKoreksiLewat()) {
-        closeKoreksiModal();
+    if (res && res.success) {
+      closeKoreksiModal();
 
-        await Swal.fire({
-          icon: 'warning',
-          title: 'WAKTU KOREKSI HABIS',
-          text: 'Masa koreksi guru telah berakhir. Batas koreksi pukul 21.00 WITA.',
-          confirmButtonText: 'OK'
-        });
-
-        return;
-      }
-
-      const status_baru = document.getElementById('koreksiStatus').value;
-      const alasan = document.getElementById('koreksiAlasan').value.trim();
-
-      if (!alasan) {
-        Swal.fire({
-          icon: 'warning',
-          title: 'Alasan Wajib Diisi',
-          text: 'Silakan masukkan alasan koreksi terlebih dahulu.',
-          confirmButtonText: 'OK'
-        });
-        return;
-      }
-
-      if (!koreksiUserId) {
-        Swal.fire({
-          icon: 'error',
-          title: 'Gagal',
-          text: 'Data siswa tidak ditemukan.',
-          confirmButtonText: 'OK'
-        });
-        return;
-      }
-
-      Swal.fire({
-        title: 'Menyimpan Koreksi...',
-        text: 'Mohon tunggu sebentar.',
-        allowOutsideClick: false,
-        allowEscapeKey: false,
-        didOpen: () => {
-          Swal.showLoading();
-        }
+      // Tampilkan notifikasi berhasil
+      await Swal.fire({
+        icon: 'success',
+        title: 'Koreksi Berhasil',
+        text: 'Koreksi absensi berhasil disimpan.',
+        confirmButtonText: 'OK'
       });
 
-      try {
-        const res = await API.post('koreksiStatusFinal', {
-          token: Auth.getToken(),
-          user_id: koreksiUserId,
-          status_baru: status_baru,
-          alasan: alasan
-        });
-
-        if (res && res.success) {
-          closeKoreksiModal();
-
-          await Swal.fire({
-            icon: 'success',
-            title: 'Koreksi Berhasil',
-            text: 'Koreksi absensi berhasil disimpan.',
-            confirmButtonText: 'OK'
-          });
-
-          if (currentWaliKelas) {
-            await loadWaliKelas(currentWaliKelas);
-          }
-
-        } else {
-          Swal.fire({
-            icon: 'error',
-            title: 'Koreksi Gagal',
-            text: (res && res.message)
-              ? res.message
-              : 'Koreksi absensi gagal disimpan.',
-            confirmButtonText: 'OK'
-          });
-        }
-
-      } catch (err) {
-        Swal.fire({
-          icon: 'error',
-          title: 'Terjadi Kesalahan',
-          text: err.message || 'Tidak dapat menyimpan koreksi.',
-          confirmButtonText: 'OK'
-        });
+      // Muat ulang rekap setelah notifikasi ditutup
+      if (currentWaliKelas) {
+        await loadWaliKelas(currentWaliKelas);
       }
+
+    } else {
+      Swal.fire({
+        icon: 'error',
+        title: 'Koreksi Gagal',
+        text: (res && res.message)
+          ? res.message
+          : 'Koreksi absensi gagal disimpan.',
+        confirmButtonText: 'OK'
+      });
     }
+
+  } catch (err) {
+    Swal.fire({
+      icon: 'error',
+      title: 'Terjadi Kesalahan',
+      text: err.message || 'Tidak dapat menyimpan koreksi.',
+      confirmButtonText: 'OK'
+    });
+  }
+}
 
     // ==========================================
     // TAB SISWA
     // ==========================================
-
     function switchTab(tab) {
       const btnG = document.getElementById('tabBtnGerbang');
       const btnM = document.getElementById('tabBtnMapel');
@@ -1730,7 +1668,6 @@
     // ==========================================
     // AUTO-REFRESH KELAS DIAJAR TIAP 60 DETIK
     // ==========================================
-
     setInterval(() => {
       const user = getAuthUserSafe();
 
@@ -1744,7 +1681,6 @@
     // ==========================================
     // REFRESH SAAT TAB KEMBALI AKTIF
     // ==========================================
-
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         const user = getAuthUserSafe();
