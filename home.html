@@ -959,6 +959,17 @@
     
       return hasil;
     }
+
+    // Memeriksa apakah batas koreksi guru sudah lewat
+function isBatasKoreksiLewat() {
+  const sekarang = getWaktuWITA();
+
+  return (
+    sekarang.hour > 21 ||
+    (sekarang.hour === 21 &&
+     sekarang.minute >= 0)
+  );
+}
     
     function mulaiHitungMundurKoreksi() {
       const user = getAuthUserSafe();
@@ -1465,57 +1476,70 @@
       currentWaliKelas = kelas;
 
       const finalized = !!d.finalized;
+const batasKoreksiLewat = isBatasKoreksiLewat();
 
-      list.innerHTML = d.detail.map(s => {
-        const st = String(s.status || '').toLowerCase();
+list.innerHTML = d.detail.map(s => {
+  const st = String(s.status || '').toLowerCase();
 
-        let badgeColor = 'bg-gray-100 text-gray-600';
-        let label = st;
+  let badgeColor = 'bg-gray-100 text-gray-600';
+  let label = st;
 
-        if (st === 'hadir') {
-          badgeColor = 'bg-green-100 text-green-700';
-          label = 'Hadir';
+  if (st === 'hadir') {
+    badgeColor = 'bg-green-100 text-green-700';
+    label = 'Hadir';
 
-        } else if (st === 'terlambat') {
-          badgeColor = 'bg-yellow-100 text-yellow-700';
-          label = 'Terlambat';
+  } else if (st === 'terlambat') {
+    badgeColor = 'bg-yellow-100 text-yellow-700';
+    label = 'Terlambat';
 
-        } else if (st === 'izin') {
-          badgeColor = 'bg-yellow-100 text-yellow-700';
-          label = 'Izin';
+  } else if (st === 'izin') {
+    badgeColor = 'bg-yellow-100 text-yellow-700';
+    label = 'Izin';
 
-        } else if (st === 'sakit') {
-          badgeColor = 'bg-yellow-100 text-yellow-700';
-          label = 'Sakit';
+  } else if (st === 'sakit') {
+    badgeColor = 'bg-yellow-100 text-yellow-700';
+    label = 'Sakit';
 
-        } else if (st === 'alpha' || st === 'alfa') {
-          badgeColor = 'bg-red-100 text-red-700';
-          label = 'Alfa';
+  } else if (st === 'alpha' || st === 'alfa') {
+    badgeColor = 'bg-red-100 text-red-700';
+    label = 'Alfa';
 
-        } else if (st === 'belum_absen') {
-          badgeColor = 'bg-gray-100 text-gray-500';
-          label = 'Belum Absen';
-        }
+  } else if (st === 'belum_absen') {
+    badgeColor = 'bg-gray-100 text-gray-500';
+    label = 'Belum Absen';
+  }
 
-        const koreksiBtn = finalized
-          ? `<button onclick="openKoreksiModal('${escapeJsStr(s.user_id)}', '${escapeJsStr(s.nama)}', '${escapeJsStr(st)}')" class="text-[10px] bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded font-semibold">Koreksi</button>`
-          : `<span class="text-[10px] text-gray-400 italic">Menunggu finalisasi</span>`;
+  // Tombol koreksi hanya muncul sebelum pukul 21.00 WITA
+  const koreksiBtn = finalized && !batasKoreksiLewat
+    ? `<button
+         type="button"
+         data-koreksi-guru="1"
+         onclick="openKoreksiModal(
+           '${escapeJsStr(s.user_id)}',
+           '${escapeJsStr(s.nama)}',
+           '${escapeJsStr(st)}'
+         )"
+         class="text-[10px] bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded font-semibold">
+         Koreksi
+       </button>`
+    : finalized
+      ? ''
+      : `<span class="text-[10px] text-gray-400 italic">Menunggu finalisasi</span>`;
 
-        return `
-          <div class="flex justify-between items-center bg-gray-50 p-2 rounded border border-gray-100 gap-2">
-            <div>
-              <div class="text-sm font-semibold text-gray-800">${s.nama}</div>
-              <div class="text-[10px] text-gray-500">NISN: ${s.nisn}</div>
-            </div>
+  return `
+    <div class="flex justify-between items-center bg-gray-50 p-2 rounded border border-gray-100 gap-2">
+      <div>
+        <div class="text-sm font-semibold text-gray-800">${s.nama}</div>
+        <div class="text-[10px] text-gray-500">NISN: ${s.nisn}</div>
+      </div>
 
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-1 text-[10px] font-bold uppercase rounded ${badgeColor}">${label}</span>
-              ${koreksiBtn}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-1 text-[10px] font-bold uppercase rounded ${badgeColor}">${label}</span>
+        ${koreksiBtn}
+      </div>
+    </div>
+  `;
+}).join('');
 
     
 function openKoreksiModal(userId, nama, statusSekarang) {
