@@ -135,6 +135,13 @@
 
       <!-- KELAS DIAJAR -->
       <div id="panelKelasDiajar" class="hidden">
+        <!-- PERINGATAN BATAS WAKTU KOREKSI: DI ATAS KARTU REKAP -->
+        <div id="peringatanBatasKoreksi" class="mb-3">
+          <div class="text-xs font-bold text-yellow-700">BATAS WAKTU KOREKSI ABSENSI</div>
+          <div id="waktuSisaKoreksi" class="text-xl font-bold text-yellow-700">Menghitung...</div>
+          <p id="keteranganSisaKoreksi" class="text-[11px] text-gray-500">Guru dapat melakukan koreksi sampai pukul 09.00 WITA.</p>
+        </div>
+
         <div class="bg-white rounded-xl shadow-sm border border-indigo-200 overflow-hidden h-full flex flex-col">
           <div class="bg-indigo-600 p-4 text-white flex justify-between items-center">
             <h2 class="font-bold flex items-center gap-2">
@@ -152,23 +159,6 @@
             </div>
 
             <div id="kdContent" class="flex-1 flex flex-col">
-              <!-- PERINGATAN BATAS WAKTU KOREKSI -->
-              <div id="peringatanBatasKoreksi" class="mb-3">
-                <div class="text-xs font-bold text-yellow-700">
-                  BATAS WAKTU KOREKSI ABSENSI
-                </div>
-
-                <div id="waktuSisaKoreksi" class="text-xl font-bold text-yellow-700">
-                  Menghitung...
-                </div>
-
-                <p id="keteranganSisaKoreksi" class="text-[11px] text-gray-500">
-                  Guru dapat melakukan koreksi sampai pukul 09.00 WITA.
-                </p>
-              </div>
-              <!-- BATAS PERINGATAN BATAS WAKTU KOREKSI -->
-
-              
               <div class="mb-3">
                 <label class="block text-[10px] font-bold uppercase text-gray-500 mb-1">Pilih Sesi / Kelas Hari Ini</label>
                 <select id="selectSesiDiajar" class="w-full px-3 py-2 border rounded-lg text-sm bg-gray-50 font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
@@ -960,6 +950,32 @@ function getWaktuWITA() {
   return hasil;
 }
 
+function isWaktuKoreksiAktif() {
+  const user = getAuthUserSafe();
+  if (!user) return false;
+
+  // Admin tetap dapat melakukan koreksi kapan saja.
+  if (String(user.role || '').toLowerCase() === 'admin') return true;
+  if (String(user.role || '').toLowerCase() !== 'guru') return false;
+
+  const sekarang = getWaktuWITA();
+  const detikSekarang = sekarang.hour * 3600 + sekarang.minute * 60 + sekarang.second;
+  return detikSekarang < (9 * 3600);
+}
+
+function tampilkanPesanKoreksiHabis() {
+  if (window.Swal) {
+    Swal.fire({
+      icon: 'warning',
+      title: 'Masa Koreksi Sudah Lewat',
+      text: 'Masa koreksi guru telah berakhir. Batas koreksi pukul 09.00 WITA.',
+      confirmButtonText: 'OK'
+    });
+  } else {
+    alert('Masa koreksi guru telah berakhir. Batas koreksi pukul 09.00 WITA.');
+  }
+}
+
 function mulaiHitungMundurKoreksi() {
   const user = getAuthUserSafe();
 
@@ -1016,6 +1032,9 @@ function mulaiHitungMundurKoreksi() {
 
       keterangan.textContent =
         'Masa koreksi guru telah berakhir. Batas koreksi pukul 09.00 WITA.';
+
+      // Hilangkan seluruh tombol koreksi guru setelah batas waktu.
+      document.querySelectorAll('[data-koreksi-guru="1"]').forEach(btn => btn.remove());
 
       clearInterval(timerBatasKoreksi);
       timerBatasKoreksi = null;
@@ -1142,8 +1161,8 @@ function mulaiHitungMundurKoreksi() {
          * Tombol koreksi tidak bergantung pada item.sesi_id.
          * Data jadwal dikirim agar backend dapat membuat sesi jika belum ada.
          */
-        const koreksiBtn = status === 'pending'
-          ? `<button type="button"
+        const koreksiBtn = status === 'pending' && isWaktuKoreksiAktif()
+          ? `<button type="button" data-koreksi-guru="1"
                 onclick="openKoreksiMapelModal(
                   '${escapeJsStr(item.sesi_id || '')}',
                   '${escapeJsStr(s.user_id)}',
@@ -1182,6 +1201,11 @@ function mulaiHitungMundurKoreksi() {
     function openKoreksiMapelModal(
       sesiId, userId, nama, jadwalId, kelas, mapel, jamKe, jamMulai, jamSelesai
     ) {
+      if (!isWaktuKoreksiAktif()) {
+        tampilkanPesanKoreksiHabis();
+        return;
+      }
+
       if (!userId) {
         alert('Data siswa tidak lengkap.');
         return;
@@ -1496,9 +1520,11 @@ function mulaiHitungMundurKoreksi() {
           label = 'Belum Absen';
         }
 
-        const koreksiBtn = finalized
-          ? `<button onclick="openKoreksiModal('${escapeJsStr(s.user_id)}', '${escapeJsStr(s.nama)}', '${escapeJsStr(st)}')" class="text-[10px] bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded font-semibold">Koreksi</button>`
-          : `<span class="text-[10px] text-gray-400 italic">Menunggu finalisasi</span>`;
+        const koreksiBtn = finalized && isWaktuKoreksiAktif()
+          ? `<button data-koreksi-guru="1" onclick="openKoreksiModal('${escapeJsStr(s.user_id)}', '${escapeJsStr(s.nama)}', '${escapeJsStr(st)}')" class="text-[10px] bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded font-semibold">Koreksi</button>`
+          : finalized
+            ? ''
+            : `<span class="text-[10px] text-gray-400 italic">Menunggu finalisasi</span>`;
 
         return `
           <div class="flex justify-between items-center bg-gray-50 p-2 rounded border border-gray-100 gap-2">
@@ -1518,6 +1544,11 @@ function mulaiHitungMundurKoreksi() {
 
     
 function openKoreksiModal(userId, nama, statusSekarang) {
+  if (!isWaktuKoreksiAktif()) {
+    tampilkanPesanKoreksiHabis();
+    return;
+  }
+
   koreksiUserId = userId;
 
   document.getElementById('koreksiNama').textContent = nama;
