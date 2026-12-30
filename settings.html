@@ -153,79 +153,80 @@
         return;
       }
 
-    //   document.getElementById('headerTanggalSetting').textContent =
-    //     new Date().toLocaleDateString('id-ID', {
-    //       weekday: 'long',
-    //       day: 'numeric',
-    //       month: 'long',
-    //       year: 'numeric'
-    //     });
+      document.getElementById('headerTanggalSetting').textContent =
+        new Date().toLocaleDateString('id-ID', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
 
-    //   await loadSettings();
-    // });
-      document.getElementById('formSettings').addEventListener('submit', async (e) => {
-  e.preventDefault();
-
-  const btn = document.getElementById('btnSimpan');
-
-  const data = {
-    jam_masuk: document.getElementById('jam_masuk').value,
-    jam_pulang: document.getElementById('jam_pulang').value,
-    toleransi_menit: document.getElementById('toleransi_menit').value,
-    batas_koreksi: document.getElementById('batas_koreksi').value,
-    lokasi_kantor: document.getElementById('lokasi_kantor').value,
-    radius_meter: document.getElementById('radius_meter').value
-  };
-
-  if (!data.batas_koreksi) {
-    Swal.fire({
-      icon: 'warning',
-      title: 'Perhatian',
-      text: 'Silakan tentukan batas waktu koreksi absensi.',
-      confirmButtonColor: '#2563eb'
+      await loadSettings();
     });
-    return;
-  }
-
-  btn.disabled = true;
-  btn.textContent = 'Menyimpan...';
-
-  try {
-    const res = await API.post('updateSettings', {
-      token: Auth.getToken(),
-      data: data
-    });
-
-    if (res.success) {
-      Swal.fire({
-        icon: 'success',
-        title: 'Berhasil!',
-        text: 'Pengaturan berhasil disimpan',
-        confirmButtonText: 'OK',
-        confirmButtonColor: '#2563eb'
-      });
-    } else {
-      Swal.fire({
-        icon: 'error',
-        title: 'Gagal!',
-        text: res.message || 'Pengaturan gagal disimpan.',
-        confirmButtonColor: '#2563eb'
-      });
-    }
-
-  } catch (err) {
-    Swal.fire({
-      icon: 'error',
-      title: 'Terjadi Kesalahan',
-      text: err.message,
-      confirmButtonColor: '#2563eb'
-    });
-
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Simpan Pengaturan';
-  }
-});
+     
+      // document.getElementById('formSettings').addEventListener('submit', async (e) => {
+      //   e.preventDefault();
+      
+      //   const btn = document.getElementById('btnSimpan');
+      
+      //   const data = {
+      //     jam_masuk: document.getElementById('jam_masuk').value,
+      //     jam_pulang: document.getElementById('jam_pulang').value,
+      //     toleransi_menit: document.getElementById('toleransi_menit').value,
+      //     batas_koreksi: document.getElementById('batas_koreksi').value,
+      //     lokasi_kantor: document.getElementById('lokasi_kantor').value,
+      //     radius_meter: document.getElementById('radius_meter').value
+      //   };
+      
+      //   if (!data.batas_koreksi) {
+      //     Swal.fire({
+      //       icon: 'warning',
+      //       title: 'Perhatian',
+      //       text: 'Silakan tentukan batas waktu koreksi absensi.',
+      //       confirmButtonColor: '#2563eb'
+      //     });
+      //     return;
+      //   }
+      
+      //   btn.disabled = true;
+      //   btn.textContent = 'Menyimpan...';
+      
+      //   try {
+      //     const res = await API.post('updateSettings', {
+      //       token: Auth.getToken(),
+      //       data: data
+      //     });
+      
+      //     if (res.success) {
+      //       Swal.fire({
+      //         icon: 'success',
+      //         title: 'Berhasil!',
+      //         text: 'Pengaturan berhasil disimpan',
+      //         confirmButtonText: 'OK',
+      //         confirmButtonColor: '#2563eb'
+      //       });
+      //     } else {
+      //       Swal.fire({
+      //         icon: 'error',
+      //         title: 'Gagal!',
+      //         text: res.message || 'Pengaturan gagal disimpan.',
+      //         confirmButtonColor: '#2563eb'
+      //       });
+      //     }
+      
+      //   } catch (err) {
+      //     Swal.fire({
+      //       icon: 'error',
+      //       title: 'Terjadi Kesalahan',
+      //       text: err.message,
+      //       confirmButtonColor: '#2563eb'
+      //     });
+      
+      //   } finally {
+      //     btn.disabled = false;
+      //     btn.textContent = 'Simpan Pengaturan';
+      //   }
+      // });
 
     // ============================================
     // MEMUAT PENGATURAN
