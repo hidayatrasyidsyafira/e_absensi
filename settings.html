@@ -5,46 +5,88 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pengaturan Sistem — Absensi QR</title>
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
+
 <body class="bg-gray-50 min-h-screen pb-10">
 
+  <!-- NAVBAR -->
   <nav class="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-10">
     <div class="flex items-center gap-2">
       <span class="font-semibold text-gray-900 text-lg">Pengaturan Sistem</span>
     </div>
-    <div class="text-sm text-gray-500 font-medium" id="headerTanggalSetting">-</div>
+
+    <div class="text-sm text-gray-500 font-medium" id="headerTanggalSetting">
+      -
+    </div>
   </nav>
 
+  <!-- KONTEN -->
   <main class="max-w-xl mx-auto p-4 mt-4">
+
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-      <h1 class="text-xl font-bold text-gray-800 mb-6 border-b pb-3">Konfigurasi Absensi</h1>
+
+      <h1 class="text-xl font-bold text-gray-800 mb-6 border-b pb-3">
+        Konfigurasi Absensi
+      </h1>
 
       <form id="formSettings" class="space-y-5">
 
-        <!-- Jam Masuk & Pulang -->
+        <!-- JAM MASUK & PULANG -->
         <div class="grid grid-cols-2 gap-4">
+
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Jam Masuk</label>
-            <input type="time" id="jam_masuk" class="w-full px-3 py-2 border rounded-lg" required>
-            <p class="text-[10px] text-gray-500 mt-1">Batas waktu scan gerbang pagi.</p>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Jam Masuk
+            </label>
+
+            <input
+              type="time"
+              id="jam_masuk"
+              class="w-full px-3 py-2 border rounded-lg"
+              required
+            >
+
+            <p class="text-[10px] text-gray-500 mt-1">
+              Batas waktu scan gerbang pagi.
+            </p>
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Jam Pulang</label>
-            <input type="time" id="jam_pulang" class="w-full px-3 py-2 border rounded-lg" required>
-            <p class="text-[10px] text-gray-500 mt-1">Batas pergantian mode di scanner.</p>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Jam Pulang
+            </label>
+
+            <input
+              type="time"
+              id="jam_pulang"
+              class="w-full px-3 py-2 border rounded-lg"
+              required
+            >
+
+            <p class="text-[10px] text-gray-500 mt-1">
+              Batas pergantian mode di scanner.
+            </p>
           </div>
+
         </div>
 
-        <!-- Toleransi -->
+        <!-- TOLERANSI -->
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">
             Toleransi Keterlambatan (Menit)
           </label>
-          <input type="number" id="toleransi_menit" min="0"
-            class="w-full px-3 py-2 border rounded-lg" required>
+
+          <input
+            type="number"
+            id="toleransi_menit"
+            min="0"
+            class="w-full px-3 py-2 border rounded-lg"
+            required
+          >
+
           <p class="text-[10px] text-gray-500 mt-1">
             Contoh: 15. Jika masuk jam 07:00, siswa masih dianggap "Tepat" sampai 07:15.
           </p>
@@ -52,18 +94,26 @@
 
         <hr class="border-gray-200">
 
-        <!-- Batas Waktu Koreksi -->
+        <!-- BATAS KOREKSI -->
         <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+
           <h3 class="text-sm font-bold text-blue-800 mb-3 flex items-center gap-2">
+
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
                 d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z">
               </path>
             </svg>
+
             Batas Waktu Koreksi Absensi
+
           </h3>
 
           <div>
+
             <label class="block text-sm font-medium text-gray-700 mb-1">
               Guru dapat mengoreksi sampai pukul
             </label>
@@ -84,6 +134,7 @@
             <p class="text-[10px] text-blue-700 mt-1 font-semibold">
               Zona waktu: WITA (Asia/Makassar)
             </p>
+
           </div>
         </div>
 
@@ -91,26 +142,43 @@
 
         <!-- GPS -->
         <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+
           <h3 class="text-sm font-bold text-gray-800 mb-3 flex items-center gap-2">
+
             <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
                 d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z">
               </path>
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
                 d="M15 11a3 3 0 11-6 0 3 3 0 016 0z">
               </path>
             </svg>
+
             Pengaturan GPS (Opsional)
+
           </h3>
 
           <div class="space-y-4">
+
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">
                 Koordinat Sekolah
               </label>
-              <input type="text" id="lokasi_kantor"
+
+              <input
+                type="text"
+                id="lokasi_kantor"
                 class="w-full px-3 py-2 border rounded-lg"
-                placeholder="Contoh: -6.200000,106.816666">
+                placeholder="Contoh: -6.200000,106.816666"
+              >
+
               <p class="text-[10px] text-gray-500 mt-1">
                 Buka Google Maps, klik kanan di gerbang sekolah, copy koordinatnya.
               </p>
@@ -120,39 +188,66 @@
               <label class="block text-sm font-medium text-gray-700 mb-1">
                 Radius (Meter)
               </label>
-              <input type="number" id="radius_meter"
+
+              <input
+                type="number"
+                id="radius_meter"
                 class="w-full px-3 py-2 border rounded-lg"
-                placeholder="Contoh: 100">
+                placeholder="Contoh: 100"
+              >
             </div>
+
           </div>
         </div>
 
-        <!-- Tombol Simpan -->
+        <!-- TOMBOL SIMPAN -->
         <div class="pt-4 border-t mt-6">
-          <button type="submit" id="btnSimpan"
+
+          <button
+            type="submit"
+            id="btnSimpan"
             class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition-colors shadow-sm">
+
             Simpan Pengaturan
+
           </button>
+
         </div>
 
       </form>
     </div>
   </main>
 
+  <!-- JAVASCRIPT -->
   <script src="config.js"></script>
   <script src="api.js"></script>
   <script src="auth.js"></script>
 
   <script>
+
+    // ============================================
+    // SAAT HALAMAN DIMUAT
+    // ============================================
     window.addEventListener('DOMContentLoaded', async () => {
+
       const user = Auth.getUser();
 
+      // Pemeriksaan hak akses Admin
       if (!user || user.role !== 'admin') {
-        alert('Halaman ini hanya untuk Admin.');
-        window.location.href = 'dashboard.html';
+
+        Swal.fire({
+          icon: 'warning',
+          title: 'Akses Ditolak',
+          text: 'Halaman ini hanya untuk Admin.',
+          confirmButtonColor: '#2563eb'
+        }).then(() => {
+          window.location.href = 'dashboard.html';
+        });
+
         return;
       }
 
+      // Tampilkan tanggal
       document.getElementById('headerTanggalSetting').textContent =
         new Date().toLocaleDateString('id-ID', {
           weekday: 'long',
@@ -161,84 +256,33 @@
           year: 'numeric'
         });
 
+      // Muat pengaturan dari Google Sheets
       await loadSettings();
+
     });
-     
-      // document.getElementById('formSettings').addEventListener('submit', async (e) => {
-      //   e.preventDefault();
-      
-      //   const btn = document.getElementById('btnSimpan');
-      
-      //   const data = {
-      //     jam_masuk: document.getElementById('jam_masuk').value,
-      //     jam_pulang: document.getElementById('jam_pulang').value,
-      //     toleransi_menit: document.getElementById('toleransi_menit').value,
-      //     batas_koreksi: document.getElementById('batas_koreksi').value,
-      //     lokasi_kantor: document.getElementById('lokasi_kantor').value,
-      //     radius_meter: document.getElementById('radius_meter').value
-      //   };
-      
-      //   if (!data.batas_koreksi) {
-      //     Swal.fire({
-      //       icon: 'warning',
-      //       title: 'Perhatian',
-      //       text: 'Silakan tentukan batas waktu koreksi absensi.',
-      //       confirmButtonColor: '#2563eb'
-      //     });
-      //     return;
-      //   }
-      
-      //   btn.disabled = true;
-      //   btn.textContent = 'Menyimpan...';
-      
-      //   try {
-      //     const res = await API.post('updateSettings', {
-      //       token: Auth.getToken(),
-      //       data: data
-      //     });
-      
-      //     if (res.success) {
-      //       Swal.fire({
-      //         icon: 'success',
-      //         title: 'Berhasil!',
-      //         text: 'Pengaturan berhasil disimpan',
-      //         confirmButtonText: 'OK',
-      //         confirmButtonColor: '#2563eb'
-      //       });
-      //     } else {
-      //       Swal.fire({
-      //         icon: 'error',
-      //         title: 'Gagal!',
-      //         text: res.message || 'Pengaturan gagal disimpan.',
-      //         confirmButtonColor: '#2563eb'
-      //       });
-      //     }
-      
-      //   } catch (err) {
-      //     Swal.fire({
-      //       icon: 'error',
-      //       title: 'Terjadi Kesalahan',
-      //       text: err.message,
-      //       confirmButtonColor: '#2563eb'
-      //     });
-      
-      //   } finally {
-      //     btn.disabled = false;
-      //     btn.textContent = 'Simpan Pengaturan';
-      //   }
-      // });
+
 
     // ============================================
     // MEMUAT PENGATURAN
     // ============================================
     async function loadSettings() {
+
       try {
+
         const res = await API.post('getSettingsAdmin', {
           token: Auth.getToken()
         });
 
         if (!res.success) {
-          return alert('Gagal memuat setting: ' + res.message);
+
+          Swal.fire({
+            icon: 'error',
+            title: 'Gagal Memuat Pengaturan',
+            text: res.message || 'Pengaturan gagal dimuat.',
+            confirmButtonColor: '#2563eb'
+          });
+
+          return;
         }
 
         const s = res.data || {};
@@ -262,14 +306,24 @@
           s['radius_meter'] || '100';
 
       } catch (err) {
-        alert('Terjadi kesalahan saat memuat pengaturan: ' + err.message);
+
+        Swal.fire({
+          icon: 'error',
+          title: 'Terjadi Kesalahan',
+          text: err.message,
+          confirmButtonColor: '#2563eb'
+        });
+
       }
+
     }
 
+
     // ============================================
-    // MENYIMPAN PENGATURAN
+    // SIMPAN PENGATURAN
     // ============================================
     document.getElementById('formSettings').addEventListener('submit', async (e) => {
+
       e.preventDefault();
 
       const btn = document.getElementById('btnSimpan');
@@ -278,16 +332,34 @@
         jam_masuk: document.getElementById('jam_masuk').value,
         jam_pulang: document.getElementById('jam_pulang').value,
         toleransi_menit: document.getElementById('toleransi_menit').value,
-
-        // Pengaturan baru
         batas_koreksi: document.getElementById('batas_koreksi').value,
-
         lokasi_kantor: document.getElementById('lokasi_kantor').value,
         radius_meter: document.getElementById('radius_meter').value
       };
 
+      // Validasi batas koreksi
       if (!data.batas_koreksi) {
-        alert('Silakan tentukan batas waktu koreksi absensi.');
+
+        Swal.fire({
+          icon: 'warning',
+          title: 'Perhatian',
+          text: 'Silakan tentukan batas waktu koreksi absensi.',
+          confirmButtonColor: '#2563eb'
+        });
+
+        return;
+      }
+
+      // Validasi jam masuk dan pulang
+      if (!data.jam_masuk || !data.jam_pulang) {
+
+        Swal.fire({
+          icon: 'warning',
+          title: 'Perhatian',
+          text: 'Jam masuk dan jam pulang harus diisi.',
+          confirmButtonColor: '#2563eb'
+        });
+
         return;
       }
 
@@ -295,25 +367,51 @@
       btn.textContent = 'Menyimpan...';
 
       try {
+
         const res = await API.post('updateSettings', {
           token: Auth.getToken(),
           data: data
         });
 
         if (res.success) {
-          alert(res.message || 'Pengaturan berhasil disimpan.');
+
+          Swal.fire({
+            icon: 'success',
+            title: 'Berhasil!',
+            text: 'Pengaturan berhasil disimpan',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#2563eb'
+          });
+
         } else {
-          alert('Gagal: ' + res.message);
+
+          Swal.fire({
+            icon: 'error',
+            title: 'Gagal!',
+            text: res.message || 'Pengaturan gagal disimpan.',
+            confirmButtonColor: '#2563eb'
+          });
+
         }
 
       } catch (err) {
-        alert('Terjadi kesalahan: ' + err.message);
+
+        Swal.fire({
+          icon: 'error',
+          title: 'Terjadi Kesalahan',
+          text: err.message,
+          confirmButtonColor: '#2563eb'
+        });
 
       } finally {
+
         btn.disabled = false;
         btn.textContent = 'Simpan Pengaturan';
+
       }
+
     });
+
   </script>
 
 </body>
